@@ -993,6 +993,8 @@ q("watch").innerHTML = `
       <input class="field" id="wlink" placeholder="YouTube link paste karo">
       <button class="main">Lagao</button>
     </form>
+    <p style="margin:12px 0 0">➕ Aur dosto ko isi room me bulao (ya code <b id="wshare"></b> bhejo)</p>
+    <div class="pick" data-kind="watch"></div>
     <div class="chatbox">
       <div id="wmsgs" style="height:18vh;overflow-y:auto"></div>
       <form id="wform" class="line" style="margin:8px 0 0">
@@ -1053,6 +1055,7 @@ async function firebase() {
     ["app", "database", "auth"].map(x => import(SDK + x + ".js")));
   if (!getAuth(getApp()).currentUser) throw new Error("pehle Chat tab me login karo");
   fb = { ...db, database: db.getDatabase(getApp()), uid: getAuth(getApp()).currentUser.uid };
+  fb.name = (await fb.get(fb.ref(fb.database, "users/" + fb.uid + "/name"))).val() || "Dost";
   // .info wale path get() se nahi padhe jaate, onValue chahiye
   fb.onValue(fb.ref(fb.database, ".info/serverTimeOffset"), snap => offset = snap.val() || 0, { onlyOnce: true });
 }
@@ -1065,11 +1068,12 @@ function enter(code) {
   q("wroom").classList.remove("hide");
   q("wmsgs").replaceChildren();
   say("Room code: " + code);
+  q("wshare").textContent = code;
   room.stops = [
     fb.onValue(at("/watch"), snap => { state = snap.val(); apply().catch(fail); }, fail),
     fb.onChildAdded(at("/chat"), snap => {
       const line = document.createElement("div");
-      line.textContent = (snap.val().from === fb.uid ? "Aap: " : "Dost: ") + snap.val().text;
+      line.textContent = (snap.val().from === fb.uid ? "Aap" : snap.val().name || "Dost") + ": " + snap.val().text;
       q("wmsgs").appendChild(line);
       q("wmsgs").scrollTop = q("wmsgs").scrollHeight;
     }, fail)
@@ -1085,6 +1089,7 @@ function publish(change) {
 async function createWatch() {
   try {
     await firebase();
+    if (room) return room.code; // pehle se room me ho to usi me bulao
     const code = String(Math.floor(100000 + Math.random() * 900000));
     await fb.set(fb.ref(fb.database, "rooms/" + code), { watch: { v: "", playing: false, t: 0, ts: fb.serverTimestamp() } });
     enter(code);
@@ -1119,7 +1124,7 @@ q("wform").onsubmit = e => {
   e.preventDefault();
   const text = q("wmsg").value.trim();
   if (!text || !room) return;
-  fb.push(at("/chat"), { from: fb.uid, text }).catch(fail);
+  fb.push(at("/chat"), { from: fb.uid, name: fb.name, text }).catch(fail);
   q("wmsg").value = "";
 };
 q("wleave").onclick = () => {
