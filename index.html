@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RYNOX</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0914">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;padding:18px 18px 100px;font-family:sans-serif;color:#fff;background:#0a0914;min-height:100vh}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  button:active{transform:scale(.96)}
+  .logo{font-size:22px;font-weight:900;letter-spacing:6px;background:linear-gradient(90deg,#c084fc,#22d3ee);-webkit-background-clip:text;color:transparent;display:inline-block}
+  .screen{display:none;animation:in .3s ease}
+  .screen.on{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(12px)}}
+  .hero{margin:18px 0 26px;padding:24px;border-radius:28px;border:1px solid #7c3aed66;
+    background:radial-gradient(circle at 90% 0,#7c3aed80,transparent 60%),#15122a;box-shadow:0 16px 40px #7c3aed33}
+  .hero h1{margin:0 0 8px;font-size:28px}
+  .hero p,.card small{color:#a8a3c0}
+  .main{padding:14px 22px;border-radius:14px;font-weight:bold;background:linear-gradient(90deg,#9333ea,#6d28d9);box-shadow:0 8px 24px #9333ea66}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{text-align:left;padding:18px;border-radius:24px;border:1px solid #ffffff17;background:linear-gradient(150deg,#1b1830,#110f1f)}
+  .card i{display:grid;place-items:center;width:54px;height:54px;border-radius:18px;font-style:normal;font-size:28px;background:var(--c);margin-bottom:16px}
+  .card b{display:block;font-size:19px;margin-bottom:4px}
+  .row{display:block;width:100%;margin-bottom:12px}
+  .row:disabled{opacity:.5}
+  #board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:18px auto}
+  #board button{aspect-ratio:1;font-size:44px;font-weight:bold;border-radius:18px;background:#1b1830;border:1px solid #ffffff17}
+  .X{color:#c084fc}.O{color:#22d3ee}
+  .center{text-align:center}
+  .score{display:flex;gap:8px;margin-top:14px}
+  .score div{flex:1;padding:10px;border-radius:16px;background:#1b1830;font-size:12px;color:#a8a3c0}
+  .score b{display:block;font-size:24px;color:#fff}
+  .chatbox{margin-top:20px;padding:12px;border-radius:20px;background:#15122a;border:1px solid #ffffff17;text-align:left}
+  #messages{height:130px;overflow-y:auto;margin:8px 0}
+  #messages div{width:fit-content;max-width:85%;margin:0 0 6px auto;padding:8px 12px;border-radius:14px;background:#7c3aed;word-break:break-word}
+  #chatForm{display:flex;gap:8px}
+  #msg{flex:1;min-width:0;padding:12px;border-radius:14px;border:1px solid #ffffff26;background:#0a0914;color:#fff;font-size:16px}
+  .modes{display:flex;gap:8px;justify-content:center;margin-top:16px}
+  .modes button{padding:10px 16px;border-radius:14px;border:1px solid #ffffff26}
+  .modes button.on{background:#7c3aed}
+  #lobby{display:none;margin-top:14px}
+  #lobby.on{display:block}
+  #code{width:130px;padding:12px;margin:8px;border-radius:14px;border:1px solid #ffffff26;background:#15122a;color:#fff;font-size:18px;text-align:center;letter-spacing:4px}
+  #messages div.them{margin-left:0;background:#2a2647}
+  nav{position:fixed;left:12px;right:12px;bottom:12px;display:flex;padding:6px;border-radius:24px;background:#16132ae8;border:1px solid #ffffff1a}
+  nav button{flex:1;padding:8px 0;border-radius:18px;font-size:12px;color:#8f8aa8}
+  nav button span{display:block;font-size:20px;margin-bottom:2px}
+  nav button.on{background:#7c3aed40;color:#fff}
+  /* Game screen ek hi page me fit ho */
+  body.playing{padding:10px 14px}
+  body.playing .logo,body.playing nav{display:none}
+  #back{display:block;padding:4px 0;color:#c084fc;text-align:left}
+  #ttt .modes{margin-top:4px}
+  #ttt .modes button{padding:8px 10px;font-size:13px;white-space:nowrap}
+  #ttt .main{padding:9px 18px}
+  #ttt #lobby{margin-top:8px}
+  #ttt #code{margin:6px;padding:8px}
+  #ttt .score{margin-top:8px}
+  #ttt .score div{padding:5px}
+  #ttt .score b{font-size:18px}
+  #ttt h2{font-size:17px;margin:8px 0}
+  #ttt #board{max-width:min(300px,34vh);gap:8px;margin:8px auto}
+  #ttt #board button{font-size:32px;border-radius:14px;padding:0}
+  #ttt .chatbox{margin-top:10px;padding:10px}
+  #ttt #messages{height:11vh;margin:6px 0}
+  #ttt #msg{padding:8px 12px}
+  .field{display:block;width:100%;margin-bottom:10px;padding:13px;border-radius:14px;border:1px solid #ffffff26;background:#15122a;color:#fff;font-size:16px}
+  .item{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px;margin-bottom:8px;border-radius:16px;background:#1b1830;width:100%;text-align:left}
+  .line{display:flex;gap:8px;margin-bottom:10px}
+  .line .field{margin:0;min-width:0;flex:1}
+  .hide{display:none!important}
+  #dmList{height:50vh;overflow-y:auto;margin:10px 0}
+  #dmList div{width:fit-content;max-width:80%;margin:0 0 6px auto;padding:9px 13px;border-radius:14px;background:#7c3aed;word-break:break-word}
+  #dmList div.them{margin-left:0;background:#2a2647}
+  #dmList small{display:block;font-size:10px;opacity:.65;text-align:right;margin-top:3px}
+  #dmList em{display:block;font-size:12px;opacity:.8;border-left:3px solid #22d3ee;padding-left:7px;margin-bottom:4px}
+  #dmSeen{display:block;font-size:11px;font-weight:normal;color:#a8a3c0}
+  .pick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;margin-top:8px}
+  .pick button{padding:8px 12px;border-radius:14px;border:1px solid #c084fc;font-size:13px}
+  #clobby,#wlobby{flex-wrap:wrap}
+  #msgMenu{justify-content:center}
+  #msgMenu button{padding:8px 14px;border-radius:12px;border:1px solid #c084fc;font-size:13px}
+  nav button.alert span::after{content:"•";color:#f43f5e}
+/* === FILE KHATAM === */
+</style>
+</head>
+<body>
+<div class="logo">RYNOX</div>
+
+<section class="screen on" id="home">
+  <div class="hero">
+    <h1>Khelo. Baat karo.<br>Saath dekho.</h1>
+    <p>Apne dost ke saath games aur yaadgaar pal.</p>
+    <button class="main" data-go="games">Games dekho →</button>
+  </div>
+  <div class="grid">
+    <button class="card" data-go="chat" style="--c:#7c3aed33"><i>💬</i><b>Chat</b><small>Baat karo</small></button>
+    <button class="card" data-go="games" style="--c:#2563eb33"><i>🎮</i><b>Games</b><small>Challenge do</small></button>
+    <button class="card" data-go="watch" style="--c:#db277733"><i>🎬</i><b>Watch</b><small>Saath dekho</small></button>
+    <button class="card" data-go="profile" style="--c:#0d948833"><i>👤</i><b>Profile</b><small>Aapki pehchaan</small></button>
+  </div>
+</section>
+
+<section class="screen" id="games">
+  <h2>Games</h2>
+  <button class="card row" data-go="ttt"><b>❌⭕ Tic Tac Toe</b><small>Computer ya 2 player</small></button>
+  <button class="card row" disabled><b>♟️ Chess</b><small>Jald aayega</small></button>
+  <button class="card row" disabled><b>🏎️ Car Racing</b><small>Jald aayega</small></button>
+</section>
+
+<section class="screen center" id="ttt">
+  <button id="back" data-go="games">← Games</button>
+  <div class="modes">
+    <button id="friend">👥 2 Player</button>
+    <button id="cpu" class="on">🤖 Computer</button>
+    <button id="net">🌐 Online</button>
+  </div>
+  <div id="lobby">
+    <button class="main" id="create">Room banao</button><br>
+    <input id="code" inputmode="numeric" maxlength="6" placeholder="Code">
+    <button class="main" id="join">Join</button>
+    <div class="pick" data-kind="ttt"></div>
+  </div>
+  <div class="score">
+    <div><span id="nameX">Aap (X)</span><b id="scoreX">0</b></div>
+    <div>Draw<b id="scoreD">0</b></div>
+    <div><span id="nameO">Computer (O)</span><b id="scoreO">0</b></div>
+  </div>
+  <h2 id="status"></h2>
+  <div id="board"></div>
+  <button class="main" id="again">Phir se khelo</button>
+  <div class="chatbox">
+    <b>💬 Match Chat</b>
+    <div id="messages"></div>
+    <form id="chatForm">
+      <input id="msg" placeholder="Message likho..." autocomplete="off" maxlength="200">
+      <button class="main">Bhejo</button>
+    </form>
+  </div>
+</section>
+
+<section class="screen" id="chat">
+  <div id="authBox">
+    <h2>Login</h2>
+    <input class="field" id="uname" placeholder="Naam (sirf naye account ke liye)" maxlength="30">
+    <input class="field" id="email" type="email" placeholder="Email">
+    <input class="field" id="pass" type="password" placeholder="Password (6+ akshar)">
+    <button class="main" id="login">Login</button>
+    <button class="main" id="signup">Naya account</button>
+    <p id="authMsg"></p>
+  </div>
+  <div id="friendsBox" class="hide">
+    <h2>Friends</h2>
+    <div class="line">
+      <input class="field" id="friendId" placeholder="Dost ki Rynox ID" maxlength="8">
+      <button class="main" id="addFriend">Add</button>
+    </div>
+    <p id="friendMsg"></p>
+        <div id="requests"></div>
+    <div id="friendList"></div>
+  </div>
+  <div id="dmBox" class="hide">
+    <div class="item"><button id="dmBack">←</button><b style="flex:1"><span id="dmName"></span><span id="dmSeen"></span></b></div>
+    <div id="dmList"></div>
+    <div id="msgMenu" class="line hide">
+      <button id="mReply">↩ Reply</button><button id="mEdit">✏️ Edit</button><button id="mDelete">🗑️ Delete</button><button id="mClose">✕</button>
+    </div>
+    <div id="replyBar" class="item hide"><span id="replyText" style="font-size:13px"></span><button id="replyCancel">✕</button></div>
+    <form id="dmForm" class="line">
+      <input class="field" id="dmMsg" placeholder="Message likho..." autocomplete="off" maxlength="500">
+      <button class="main">Bhejo</button>
+    </form>
+  </div>
+</section>
+<section class="screen" id="watch"><h2>Watch</h2><p>Saath video dekhna jald aayega.</p></section>
+<section class="screen" id="profile">
+  <h2>Profile</h2>
+  <p id="myInfo">Chat tab me login karo.</p>
+  <button class="main hide" id="logout">Logout</button>
+</section>
+
+<div id="invites" style="position:fixed;top:8px;left:8px;right:8px;z-index:9"></div>
+<nav>
+  <button data-go="home" class="on"><span>🏠</span>Home</button>
+  <button data-go="chat"><span>💬</span>Chat</button>
+  <button data-go="games"><span>🎮</span>Games</button>
+  <button data-go="watch"><span>🎬</span>Watch</button>
+  <button data-go="profile"><span>👤</span>Profile</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// Koi bhi error screen par dikhao
+const report = text => {
+  if (/ResizeObserver|^Script error/.test(String(text))) return; // ye bekaar ki warning hai
+  $("authMsg").textContent = "Error: " + text;
+};
+window.addEventListener("error", e => report(e.message || "file load nahi hui"), true);
+window.addEventListener("unhandledrejection", e => report(e.reason?.code || e.reason?.message));
+// Firebase load ho jaye to ye dono apne aap badal jate hain
+$("login").onclick = $("signup").onclick = () =>
+  $("authMsg").textContent = "Firebase load nahi hua. Net check karo, poora code dobara paste karo.";
+
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+
+function go(name) {
+  document.body.classList.toggle("playing", name === "ttt");
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === name));
+  const tab = name === "ttt" ? "games" : name;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === tab));
+  if (name === "ttt" && !$("lobby").classList.contains("on")) reset();
+  window.scrollTo(0, 0);
+}
+
+const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let cells, turn, over, timer;
+let vsComputer = true;
+let online = null; // online room judne par bharta hai
+let score = { X: 0, O: 0, D: 0 };
+
+function draw() {
+  $("board").innerHTML = "";
+  cells.forEach((value, i) => {
+    const b = document.createElement("button");
+    b.textContent = value;
+    b.className = value;
+    b.onclick = () => {
+      if (online) online.move(i);
+      else if ($("lobby").classList.contains("on")) return;
+      else if (!(vsComputer && turn === "O")) play(i);
+    };
+    $("board").appendChild(b);
+  });
+}
+
+function play(i) {
+  if (over || cells[i]) return;
+  cells[i] = turn;
+  if (wins.some(w => w.every(n => cells[n] === turn))) {
+    over = true;
+    score[turn]++;
+    showScore();
+    $("status").textContent = turn + " jeet gaya! 🎉";
+  } else if (cells.every(Boolean)) {
+    over = true;
+    score.D++;
+    showScore();
+    $("status").textContent = "Match draw!";
+  } else {
+    turn = turn === "X" ? "O" : "X";
+    $("status").textContent = turn + " ki baari";
+  }
+  draw();
+  if (vsComputer && !over && turn === "O") {
+    $("status").textContent = "Computer soch raha hai...";
+    timer = setTimeout(() => play(computerMove()), 500);
+  }
+}
+
+// Pehle jeetne ki chaal, phir rokne ki, phir center, warna random
+function computerMove() {
+  const free = cells.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+  for (const mark of ["O", "X"]) {
+    const move = free.find(i => wins.some(w => w.includes(i) && w.every(n => n === i || cells[n] === mark)));
+    if (move !== undefined) return move;
+  }
+  return free.includes(4) ? 4 : free[Math.floor(Math.random() * free.length)];
+}
+
+function showScore() {
+  for (const k in score) $("score" + k).textContent = score[k];
+}
+
+function setMode(computer) {
+  if (online) online.leave();
+  $("lobby").classList.remove("on");
+  $("lobby").style.display = "";
+  $("net").classList.remove("on");
+  $("messages").innerHTML = "";
+  vsComputer = computer;
+  score = { X: 0, O: 0, D: 0 };
+  showScore();
+  $("nameX").textContent = computer ? "Aap (X)" : "Player X";
+  $("nameO").textContent = computer ? "Computer (O)" : "Player O";
+  $("cpu").classList.toggle("on", computer);
+  $("friend").classList.toggle("on", !computer);
+  reset();
+}
+
+function reset() {
+  clearTimeout(timer);
+  cells = Array(9).fill("");
+  turn = "X";
+  over = false;
+  $("status").textContent = "X ki baari";
+  draw();
+}
+
+$("again").onclick = () => {
+  if (online) online.again();
+  else if (!$("lobby").classList.contains("on")) reset();
+};
+
+function addMessage(text, mine) {
+  const bubble = document.createElement("div");
+  bubble.textContent = text;
+  if (!mine) bubble.className = "them";
+  $("messages").appendChild(bubble);
+  $("messages").scrollTop = $("messages").scrollHeight;
+}
+
+// Online room me message dost ko jata hai, warna isi phone par dikhta hai
+$("chatForm").onsubmit = e => {
+  e.preventDefault();
+  const text = $("msg").value.trim();
+  if (!text) return;
+  if (online) online.send(text);
+  else addMessage(text, true);
+  $("msg").value = "";
+};
+$("cpu").onclick = () => setMode(true);
+$("friend").onclick = () => setMode(false);
+$("net").onclick = () => {
+  setMode(false);
+  $("friend").classList.remove("on");
+  $("net").classList.add("on");
+  $("lobby").classList.add("on");
+  $("nameX").textContent = "Host (X)";
+  $("nameO").textContent = "Dost (O)";
+  $("status").textContent = window.firebaseReady ? "Room banao ya code dalo" : "Internet check karo, phir app dobara kholo";
+};
+// === FILE KHATAM ===
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getDatabase, ref, get, set, push, onValue, onChildAdded, runTransaction }
+  from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const db = getDatabase(initializeApp({
+  apiKey: "AIzaSyBWoYDjJDPlMLa5kus53KjSpc-4XGVA6Qk",
+  authDomain: "rynox-f7e53.firebaseapp.com",
+  databaseURL: "https://rynox-f7e53-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "rynox-f7e53",
+  storageBucket: "rynox-f7e53.firebasestorage.app",
+  messagingSenderId: "145488807440",
+  appId: "1:145488807440:web:bb873c104aae3bf1ad6c95"
+}));
+window.firebaseReady = true;
+
+const fresh = score => ({ board: "---------", turn: "X", score });
+const fail = e => $("status").textContent = "Error: " + e.message;
+
+function enter(code, me) {
+  if (online) online.leave();
+  const room = ref(db, "rooms/" + code);
+  const stateRef = ref(db, "rooms/" + code + "/state");
+  let state, joined = me === "O";
+  $("messages").innerHTML = "";
+  $("lobby").style.display = "none"; // room judne par jagah bachao
+
+  const show = () => {
+    if (!state) return;
+    cells = [...state.board].map(c => c === "-" ? "" : c);
+    score = state.score;
+    showScore();
+    draw();
+    if (["X", "O"].some(m => m === me && wins.some(w => w.every(n => cells[n] === m))))
+      window.reportWin?.("ttt" + code + "-" + score[me]);
+    const win = ["X", "O"].find(m => wins.some(w => w.every(n => cells[n] === m)));
+    $("status").textContent =
+      !joined ? "Code " + code + " dost ko bhejo" :
+      win ? (win === me ? "Aap jeet gaye! 🎉" : "Dost jeet gaya!") :
+      cells.every(Boolean) ? "Match draw!" :
+      state.turn === me ? "Aapki baari (" + me + ")" : "Dost ki baari";
+  };
+
+  const stops = [
+    onValue(stateRef, snap => { state = snap.val(); show(); }, fail),
+    onValue(ref(db, "rooms/" + code + "/guest"), snap => { if (snap.val()) joined = true; show(); }, fail),
+    onChildAdded(ref(db, "rooms/" + code + "/chat"), snap => addMessage(snap.val().text, snap.val().from === me), fail)
+  ];
+
+  online = {
+    move(i) {
+      if (!joined) return;
+      runTransaction(stateRef, s => {
+        if (!s) return s;
+        const b = [...s.board];
+        const ended = wins.some(w => b[w[0]] !== "-" && w.every(n => b[n] === b[w[0]]));
+        if (ended || s.turn !== me || b[i] !== "-") return;
+        b[i] = me;
+        if (wins.some(w => w.every(n => b[n] === me))) s.score[me]++;
+        else if (!b.includes("-")) s.score.D++;
+        s.board = b.join("");
+        s.turn = me === "X" ? "O" : "X";
+        return s;
+      }).catch(fail);
+    },
+    again() { if (state) set(stateRef, fresh(state.score)).catch(fail); },
+    send(text) { push(ref(db, "rooms/" + code + "/chat"), { from: me, text }).catch(fail); },
+    leave() { stops.forEach(stop => stop()); online = null; }
+  };
+}
+
+async function createRoom() {
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  $("status").textContent = "Room ban raha hai...";
+  try {
+    await set(ref(db, "rooms/" + code), { state: fresh({ X: 0, O: 0, D: 0 }) });
+    enter(code, "X");
+    return code;
+  } catch (e) { fail(e); }
+}
+window.createRoom = createRoom;
+$("create").onclick = createRoom;
+
+$("join").onclick = async () => {
+  const code = $("code").value.trim();
+  if (!/^\d{6}$/.test(code)) return $("status").textContent = "6 number ka code dalo";
+  $("status").textContent = "Jud rahe hain...";
+  try {
+    if (!(await get(ref(db, "rooms/" + code + "/state"))).exists()) return $("status").textContent = "Ye room nahi mila";
+    const seat = await runTransaction(ref(db, "rooms/" + code + "/guest"), g => g ? undefined : true);
+    if (!seat.committed) return $("status").textContent = "Room full hai";
+    enter(code, "O");
+  } catch (e) { fail(e); }
+};
+// === FILE KHATAM ===
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut }
+  from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getDatabase, ref, get, set, push, update, remove, onValue, onChildAdded, onChildChanged, onChildRemoved, onDisconnect, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const auth = getAuth(getApp());
+const db = getDatabase(getApp());
+let me = null, friend = null, stops = [], stopDm = null, newName = "";
+const pending = { invites: false, requests: false };
+let replyTo = "", lastSeen = {};
+let picked = null, editing = null;
+let friends = {}, presence = {}, watching = {}, myConn = null;
+const GAMES = { ttt: "Tic Tac Toe", chess: "Chess", watch: "Watch", race: "Car Racing", draw: "Drawing", rps: "Rock Paper Scissors", tot: "This or That", four: "Four in a Row", hang: "Hangman", word: "Word Guess", ludo: "Ludo" };
+const dot = uid => presence[uid] ? "🟢" : "⚪";
+
+function when(ms) {
+  if (!ms) return "";
+  const d = new Date(ms);
+  const time = d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  return d.toDateString() === new Date().toDateString() ? time
+    : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) + ", " + time;
+}
+const statusText = uid => presence[uid] ? "online"
+  : lastSeen[uid] ? "last seen " + when(lastSeen[uid]) : "offline";
+
+function closeMenu() {
+  picked = null;
+  $("msgMenu").classList.add("hide");
+}
+function cancelEdit() {
+  if (editing) $("dmMsg").value = "";
+  editing = null;
+}
+
+function setReply(text) {
+  replyTo = text.slice(0, 80);
+  $("replyText").textContent = "↩ " + replyTo;
+  $("replyBar").classList.toggle("hide", !replyTo);
+}
+
+function drawPickers() {
+  document.querySelectorAll(".pick").forEach(box => box.replaceChildren(...Object.entries(friends).map(([uid, f]) => {
+    const b = document.createElement("button");
+    b.textContent = dot(uid) + " " + f.name + " ko bulao";
+    b.onclick = () => invite(box.dataset.kind, uid);
+    return b;
+  })));
+}
+
+function drawFriends() {
+  drawPickers();
+  $("friendList").replaceChildren(...Object.entries(friends).map(([uid, f]) =>
+    item(dot(uid) + " " + f.name + " · " + statusText(uid), "Chat", () => openChat(uid, f.name))));
+  if (friend && friends[friend]) {
+    $("dmName").textContent = dot(friend) + " " + friends[friend].name;
+    $("dmSeen").textContent = statusText(friend);
+  }
+}
+
+function watchPresence() {
+  stops.push(onValue(at(".info/connected"), snap => {
+    if (!snap.val() || !me) return;
+    myConn = push(at("status/" + me.uid));
+    onDisconnect(myConn).remove();
+    onDisconnect(at("lastSeen/" + me.uid)).set(serverTimestamp());
+    set(myConn, true);
+  }));
+  stops.push(onValue(at("friends/" + me.uid), snap => {
+    friends = snap.val() || {};
+    for (const uid in watching) if (!friends[uid]) { watching[uid](); delete watching[uid]; delete presence[uid]; }
+    for (const uid in friends) {
+      if (watching[uid]) continue;
+      const a = onValue(at("status/" + uid), s => { presence[uid] = s.exists(); drawFriends(); }, () => {});
+      const b = onValue(at("lastSeen/" + uid), s => { lastSeen[uid] = s.val(); drawFriends(); }, () => {});
+      watching[uid] = () => { a(); b(); };
+    }
+    drawFriends();
+  }, e => $("friendMsg").textContent = "Error: " + e.message));
+}
+
+const at = path => ref(db, path);
+window.dmPath = () => me && friend ? chatPath(friend) : null;
+const chatPath = other => "dms/" + [me.uid, other].sort().join("/");
+const show = id => ["authBox", "friendsBox", "dmBox"].forEach(x => $(x).classList.toggle("hide", x !== id));
+
+function item(text, buttonText, action) {
+  const row = document.createElement("div");
+  row.className = "item";
+  const label = document.createElement("b");
+  label.textContent = text;
+  const button = document.createElement("button");
+  button.className = "main";
+  button.textContent = buttonText;
+  button.onclick = () => Promise.resolve(action()).catch(e => $("friendMsg").textContent = "Error: " + e.message);
+  row.append(label, button);
+  return row;
+}
+
+function list(path, box, build) {
+  stops.push(onValue(at(path), snap => {
+    const entries = Object.entries(snap.val() || {});
+    $(box).replaceChildren(...entries.map(([uid, data]) => build(uid, data)));
+    if (box in pending) {
+      pending[box] = entries.length > 0;
+      document.querySelector('nav [data-go="chat"]').classList.toggle("alert", pending.invites || pending.requests);
+    }
+  }, e => $("friendMsg").textContent = "Error: " + e.message));
+}
+
+async function start(user) {
+  const id = user.uid.slice(0, 8).toUpperCase();
+  let profile = (await get(at("users/" + user.uid))).val();
+  if (!profile) {
+    profile = { name: newName || user.email.split("@")[0].slice(0, 30), id };
+    await set(at("users/" + user.uid), profile);
+  }
+  if (!(await get(at("ids/" + id))).exists()) await set(at("ids/" + id), user.uid);
+  me = { uid: user.uid, ...profile };
+  $("myInfo").textContent = me.name + " · Rynox ID: " + me.id;
+  $("logout").classList.remove("hide");
+  show("friendsBox");
+
+  watchPresence();
+  list("requests/" + me.uid, "requests", (uid, r) => item(r.name + " ki request", "Accept", () => update(at("/"), {
+    ["friends/" + me.uid + "/" + uid]: { name: r.name },
+    ["friends/" + uid + "/" + me.uid]: { name: me.name },
+    ["requests/" + me.uid + "/" + uid]: null
+  })));
+  list("invites/" + me.uid, "invites", (uid, inv) => {
+    const kind = inv.game || "ttt";
+    const row = item("🔔 " + inv.name + ": " + GAMES[kind], "Join", () => accept(uid, kind, inv.code));
+    const no = document.createElement("button");
+    no.textContent = "✕";
+    no.onclick = () => remove(at("invites/" + me.uid + "/" + uid));
+    row.appendChild(no);
+    row.style.border = "1px solid #c084fc";
+    return row;
+  });
+}
+
+async function accept(uid, kind, code) {
+  await remove(at("invites/" + me.uid + "/" + uid));
+  window.rival = uid;
+  if (kind === "four" || kind === "hang" || kind === "word" || kind === "ludo") {
+    window.openParty(kind); window.joinParty(code);
+  } else if (kind === "rps" || kind === "tot") {
+    window.openMini(kind); window.joinMini(code);
+  } else if (kind === "draw") {
+    window.openDraw(); window.joinDraw(code);
+  } else if (kind === "race") {
+    window.openRace(); window.joinRace(code);
+  } else if (kind === "chess") {
+    window.openChess(); $("cnet").click(); $("ccode").value = code; $("cjoin").click();
+  } else if (kind === "watch") {
+    go("watch");
+    if (!$("wroom").classList.contains("hide")) $("wleave").click();
+    $("wcode").value = code; $("wjoin").click();
+  } else {
+    go("ttt"); $("net").click(); $("code").value = code; $("join").click();
+  }
+}
+
+onAuthStateChanged(auth, user => {
+  stops.forEach(stop => stop());
+  stops = [];
+  Object.values(watching).forEach(stop => stop());
+  watching = {}; friends = {}; presence = {}; lastSeen = {};
+  drawPickers();
+  if (stopDm) stopDm();
+  stopDm = me = friend = null;
+  if (user) return start(user).catch(e => $("authMsg").textContent = "Error: " + e.message);
+  ["friendList", "requests", "invites", "dmList"].forEach(x => $(x).replaceChildren());
+  $("myInfo").textContent = "Chat tab me login karo.";
+  $("logout").classList.add("hide");
+  show("authBox");
+});
+
+function openChat(uid, name) {
+  if (stopDm) stopDm();
+  friend = uid;
+  $("dmName").textContent = dot(uid) + " " + name;
+  $("dmSeen").textContent = statusText(uid);
+  setReply(""); closeMenu(); cancelEdit();
+  $("dmList").replaceChildren();
+  show("dmBox");
+  const bubbles = {};
+  const fill = (key, message) => {
+    const { text, from, time, reply, edited, media } = message;
+    const bubble = bubbles[key] ||= $("dmList").appendChild(document.createElement("div"));
+    bubble.replaceChildren();
+    if (reply) bubble.appendChild(document.createElement("em")).textContent = reply;
+    if (media?.startsWith("data:image/")) bubble.appendChild(document.createElement("img")).src = media;
+    else if (media?.startsWith("data:audio/") || media?.startsWith("data:video/"))
+      Object.assign(bubble.appendChild(document.createElement("audio")), { controls: true, src: media });
+    else bubble.append(text);
+    bubble.appendChild(document.createElement("small")).textContent = (edited ? "edited · " : "") + when(time || Date.now());
+    bubble.className = from !== me.uid ? "them" : "";
+    bubble.onclick = () => {
+      picked = { key, text, path: chatPath(uid) + "/" + key };
+      $("mEdit").classList.toggle("hide", from !== me.uid || !!media);
+      $("mDelete").classList.toggle("hide", from !== me.uid);
+      $("msgMenu").classList.remove("hide");
+    };
+  };
+  const path = at(chatPath(uid));
+  const fail = e => $("dmList").textContent = "Error: " + e.message;
+  const offs = [
+    onChildAdded(path, snap => { fill(snap.key, snap.val()); $("dmList").scrollTop = $("dmList").scrollHeight; }, fail),
+    onChildChanged(path, snap => fill(snap.key, snap.val()), fail),
+    onChildRemoved(path, snap => {
+      bubbles[snap.key]?.remove();
+      delete bubbles[snap.key];
+      if (picked?.key === snap.key) closeMenu();
+      if (editing?.endsWith("/" + snap.key)) { cancelEdit(); setReply(""); }
+    }, fail)
+  ];
+  stopDm = () => offs.forEach(off => off());
+}
+
+const authError = e => $("authMsg").textContent = "Nahi hua: " + e.code;
+const wait = () => $("authMsg").textContent = "Ruko, jud rahe hain...";
+$("login").onclick = () => {
+  wait();
+  signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value).catch(authError);
+};
+$("signup").onclick = () => {
+  newName = $("uname").value.trim();
+  if (!newName) return $("authMsg").textContent = "Naam likho";
+  wait();
+  createUserWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value).catch(authError);
+};
+$("logout").onclick = async () => {
+  if (online) online.leave();
+  if (myConn) await Promise.all([remove(myConn), set(at("lastSeen/" + me.uid), serverTimestamp())]).catch(() => {});
+  signOut(auth);
+};
+$("dmBack").onclick = () => show("friendsBox");
+
+$("addFriend").onclick = async () => {
+  const id = $("friendId").value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{8}$/.test(id)) return $("friendMsg").textContent = "8 akshar ki ID dalo";
+  try {
+    const uid = (await get(at("ids/" + id))).val();
+    if (!uid || uid === me.uid) return $("friendMsg").textContent = "Ye ID sahi nahi";
+    await set(at("requests/" + uid + "/" + me.uid), { name: me.name });
+    $("friendMsg").textContent = "Request bhej di ✅";
+  } catch (e) { $("friendMsg").textContent = "Error: " + e.message; }
+};
+
+$("dmForm").onsubmit = e => {
+  e.preventDefault();
+  const text = $("dmMsg").value.trim();
+  if (!text || !friend) return;
+  if (editing) {
+    update(at(editing), { text, edited: true }).catch(err => alert("Edit nahi hua: " + err.message));
+    editing = null;
+    $("dmMsg").value = "";
+    return setReply("");
+  }
+  push(at(chatPath(friend)), { from: me.uid, text, time: serverTimestamp(), ...(replyTo && { reply: replyTo }) })
+    .catch(err => $("dmList").textContent = "Error: " + err.message);
+  $("dmMsg").value = "";
+  setReply("");
+};
+$("replyCancel").onclick = () => { cancelEdit(); setReply(""); };
+$("mClose").onclick = closeMenu;
+$("mReply").onclick = () => { cancelEdit(); setReply(picked.text); closeMenu(); $("dmMsg").focus(); };
+$("mEdit").onclick = () => {
+  setReply("");
+  editing = picked.path;
+  $("dmMsg").value = picked.text;
+  $("replyText").textContent = "✏️ Message edit ho raha hai";
+  $("replyBar").classList.remove("hide");
+  closeMenu();
+  $("dmMsg").focus();
+};
+$("mDelete").onclick = () => {
+  const { path } = picked;
+  closeMenu();
+  if (confirm("Ye message sabke liye delete karein?")) remove(at(path)).catch(err => alert("Delete nahi hua: " + err.message));
+};
+
+async function invite(kind, to) {
+  const create = { ttt: window.createRoom, chess: window.createChess, watch: window.createWatch, race: window.createRace, draw: window.createDraw,
+    rps: () => window.createMini("rps"), tot: () => window.createMini("tot"),
+    four: () => window.createParty("four"), hang: () => window.createParty("hang"), word: () => window.createParty("word"),
+    ludo: () => window.createParty("ludo") }[kind];
+  window.rival = to;
+  const code = await create();
+  if (code) set(at("invites/" + to + "/" + me.uid), { code, game: kind, name: me.name })
+    .catch(e => alert("Invite nahi gaya: " + e.message));
+}
+</script>
+<script type="module">
+// RYNOX Chess: computer, 2 player aur online (ye file apna screen khud banati hai)
+import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
+
+const q = id => document.getElementById(id);
+const SDK = "https://www.gstatic.com/firebasejs/13.5.1/firebase-";
+const ICON = { p: "♟", n: "♞", b: "♝", r: "♜", q: "♛", k: "♚" };
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+
+document.head.insertAdjacentHTML("beforeend", `<style>
+  #cboard{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,48vh);margin:8px auto;border-radius:10px;overflow:hidden}
+  #cboard button{aspect-ratio:1;padding:0;font-size:min(9vw,5vh);line-height:1;background:#6d5aa8;border-radius:0;min-width:0}
+  #cboard button.light{background:#d9d2f0}
+  #cboard button.w{color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+  #cboard button.b{color:#111}
+  #cboard button.sel{background:#22d3ee}
+  #cboard button.hint{box-shadow:inset 0 0 0 4px #f43f5e}
+  #cmsgs{height:9vh;overflow-y:auto;margin:6px 0;font-size:14px}
+</style>`);
+
+q("ttt").insertAdjacentHTML("afterend", `<section class="screen center" id="chess">
+  <button id="cback" style="display:block;color:#c084fc">← Games</button>
+  <div class="modes" style="display:flex;gap:6px;justify-content:center">
+    <button id="ctwo">👥 2 Player</button><button id="ccpu">🤖 Computer</button><button id="cnet">🌐 Online</button>
+  </div>
+  <div id="clobby" class="line hide" style="margin:8px 0 0">
+    <button class="main" id="ccreate">Room banao</button>
+    <input class="field" id="ccode" inputmode="numeric" maxlength="6" placeholder="Code">
+    <button class="main" id="cjoin">Join</button>
+    <div class="pick" data-kind="chess"></div>
+  </div>
+  <p id="cscore" style="margin:8px 0 0;color:#a8a3c0"></p>
+  <b id="cstatus"></b>
+  <div id="cboard"></div>
+  <button class="main" id="cagain">Phir se khelo</button>
+  <div class="chatbox" style="margin-top:8px">
+    <div id="cmsgs"></div>
+    <form id="cform" class="line" style="margin:0">
+      <input class="field" id="cmsg" placeholder="Message likho..." autocomplete="off" maxlength="200">
+      <button class="main">Bhejo</button>
+    </form>
+  </div>
+</section>`);
+
+let game = new Chess(), mode = "cpu", selected = null, net = null, timer, counted = false;
+let score = { w: 0, b: 0, d: 0 };
+
+const say = text => q("cstatus").textContent = text;
+const myTurn = () => mode === "cpu" ? game.turn() === "w" : mode === "two" || (net?.joined && game.turn() === net.me);
+
+function render() {
+  const flip = net?.me === "b";
+  const targets = selected ? game.moves({ square: selected, verbose: true }).map(m => m.to) : [];
+  const squares = [];
+  for (let i = 0; i < 64; i++) {
+    const n = flip ? 63 - i : i;
+    const row = Math.floor(n / 8), col = n % 8;
+    const name = "abcdefgh"[col] + (8 - row);
+    const piece = game.get(name);
+    const b = document.createElement("button");
+    b.dataset.sq = name;
+    b.textContent = piece ? ICON[piece.type] + "\uFE0E" : "";
+    b.className = [(row + col) % 2 ? "" : "light", piece?.color || "",
+      name === selected ? "sel" : "", targets.includes(name) ? "hint" : ""].join(" ");
+    b.onclick = () => tap(name);
+    squares.push(b);
+  }
+  q("cboard").replaceChildren(...squares);
+  q("cscore").textContent = `White ${score.w} · Draw ${score.d} · Black ${score.b}`;
+  const side = game.turn() === "w" ? "White" : "Black";
+  if (mode === "net" && !net) say("Room banao ya code dalo (login zaroori)");
+  else if (net && !net.joined) say("Code " + net.code + " dost ko bhejo");
+  else if (game.isCheckmate()) say("Checkmate! " + (game.turn() === "w" ? "Black" : "White") + " jeeta 🎉");
+  else if (game.isDraw()) say("Match draw!");
+  else say(side + " ki baari" + (game.isCheck() ? " · CHECK!" : ""));
+}
+
+function tap(name) {
+  if (!myTurn() || game.isGameOver()) return;
+  if (selected && game.moves({ square: selected, verbose: true }).some(m => m.to === name)) {
+    const from = selected;
+    selected = null;
+    return move({ from, to: name, promotion: "q" }); // pyada hamesha queen banta hai
+  }
+  selected = game.get(name)?.color === game.turn() ? name : null;
+  render();
+}
+
+function move(m) {
+  game.move(m);
+  if (game.isGameOver() && !counted) {
+    counted = true;
+    if (!net) score[game.isCheckmate() ? (game.turn() === "w" ? "b" : "w") : "d"]++;
+    else score[game.isCheckmate() ? net.me : "d"]++;
+  }
+  render();
+  if (net) net.save();
+  if (mode === "cpu" && game.turn() === "b" && !game.isGameOver()) timer = setTimeout(() => move(think()), 400);
+}
+
+// Simple computer: apni chaal aur aapka jawab dekhta hai
+function material() {
+  return game.board().flat().reduce((sum, p) => p ? sum + (p.color === "b" ? 1 : -1) * VALUE[p.type] : sum, 0);
+}
+function think() {
+  let best = -Infinity, picks = [];
+  for (const m of game.moves()) {
+    game.move(m);
+    let worst;
+    if (game.isCheckmate()) worst = 1000;
+    else if (game.isDraw()) worst = 0;
+    else {
+      worst = Infinity;
+      for (const reply of game.moves()) {
+        game.move(reply);
+        worst = Math.min(worst, game.isCheckmate() ? -1000 : material());
+        game.undo();
+      }
+    }
+    game.undo();
+    if (worst > best) { best = worst; picks = [m]; }
+    else if (worst === best) picks.push(m);
+  }
+  return picks[Math.floor(Math.random() * picks.length)];
+}
+
+function reset() {
+  clearTimeout(timer);
+  game = new Chess();
+  selected = null;
+  counted = false;
+  render();
+}
+
+function setMode(next) {
+  net?.stop();
+  net = null;
+  mode = next;
+  score = { w: 0, b: 0, d: 0 };
+  for (const [id, m] of [["ctwo", "two"], ["ccpu", "cpu"], ["cnet", "net"]]) q(id).classList.toggle("on", m === next);
+  q("clobby").classList.toggle("hide", next !== "net");
+  q("cmsgs").replaceChildren();
+  reset();
+}
+
+function addMsg(text, mine) {
+  const line = document.createElement("div");
+  line.textContent = (mine ? "Aap: " : "Dost: ") + text;
+  q("cmsgs").appendChild(line);
+  q("cmsgs").scrollTop = q("cmsgs").scrollHeight;
+}
+
+async function firebase() {
+  const [{ getApp }, db, { getAuth }] = await Promise.all(
+    ["app", "database", "auth"].map(x => import(SDK + x + ".js")));
+  if (!getAuth(getApp()).currentUser) throw new Error("pehle Chat tab me login karo");
+  return { ...db, database: db.getDatabase(getApp()) };
+}
+
+function enter(fb, code, me) {
+  const at = path => fb.ref(fb.database, "rooms/" + code + path);
+  const fail = e => say("Error: " + e.message);
+  let stops = [];
+  net = {
+    me, code, joined: me === "b",
+    save: () => fb.set(at("/chess"), game.pgn() || "-").catch(fail),
+    send: text => fb.push(at("/chat"), { from: me, text }).catch(fail),
+    stop: () => stops.forEach(stop => stop())
+  };
+  q("clobby").classList.add("hide");
+  stops = [
+    fb.onValue(at("/chess"), snap => {
+      const pgn = snap.val();
+      if (!pgn) return;
+      game = new Chess();
+      if (pgn !== "-") game.loadPgn(pgn);
+      selected = null;
+      if (!game.isGameOver()) counted = false;
+      else if (!counted) {
+        counted = true;
+        score[game.isCheckmate() ? (game.turn() === "w" ? "b" : "w") : "d"]++;
+      }
+      if (game.isCheckmate() && game.turn() !== me) window.reportWin?.("chess" + code + "-" + score[me]);
+      render();
+    }, fail),
+    fb.onValue(at("/guest"), snap => { if (snap.val()) net.joined = true; render(); }, fail),
+    fb.onChildAdded(at("/chat"), snap => addMsg(snap.val().text, snap.val().from === me), fail)
+  ];
+  render();
+}
+
+async function createChess() {
+  try {
+    const fb = await firebase();
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    reset();
+    await fb.set(fb.ref(fb.database, "rooms/" + code), { chess: "-" });
+    enter(fb, code, "w");
+    return code;
+  } catch (e) { say("Error: " + e.message); }
+}
+q("ccreate").onclick = createChess;
+window.createChess = createChess;
+q("cjoin").onclick = async () => {
+  const code = q("ccode").value.trim();
+  if (!/^\d{6}$/.test(code)) return say("6 number ka code dalo");
+  try {
+    const fb = await firebase();
+    const room = path => fb.ref(fb.database, "rooms/" + code + path);
+    if (!(await fb.get(room("/chess"))).exists()) return say("Ye chess room nahi mila");
+    const seat = await fb.runTransaction(room("/guest"), g => g ? undefined : true);
+    if (!seat.committed) return say("Room full hai");
+    enter(fb, code, "b");
+  } catch (e) { say("Error: " + e.message); }
+};
+
+q("ctwo").onclick = () => setMode("two");
+q("ccpu").onclick = () => setMode("cpu");
+q("cnet").onclick = () => setMode("net");
+q("cagain").onclick = () => { if (mode === "net" && !net) return; reset(); net?.save(); };
+q("cform").onsubmit = e => {
+  e.preventDefault();
+  const text = q("cmsg").value.trim();
+  if (!text) return;
+  if (net) net.send(text); else addMsg(text, true);
+  q("cmsg").value = "";
+};
+q("cback").onclick = () => go("games");
+
+const card = [...document.querySelectorAll("#games button")].find(b => b.textContent.includes("Chess"));
+card.disabled = false;
+card.querySelector("small").textContent = "Computer, 2 player ya online";
+card.onclick = () => { go("chess"); document.body.classList.add("playing"); };
+window.openChess = card.onclick;
+
+setMode("cpu");
+// === FILE KHATAM ===
+</script>
+<script type="module">
+// RYNOX Watch: YouTube video dost ke saath (ye file apna screen khud banati hai)
+const q = id => document.getElementById(id);
+const SDK = "https://www.gstatic.com/firebasejs/13.5.1/firebase-";
+
+q("watch").innerHTML = `
+  <h2>🎬 Saath Dekho</h2>
+  <div id="wlobby" class="line">
+    <button class="main" id="wcreate">Room banao</button>
+    <input class="field" id="wcode" inputmode="numeric" maxlength="6" placeholder="Code">
+    <button class="main" id="wjoin">Join</button>
+    <div class="pick" data-kind="watch"></div>
+  </div>
+  <p id="wstatus">Login karke room banao ya code dalo</p>
+  <div id="wroom" class="hide">
+    <div style="aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden"><div id="wplayer"></div></div>
+    <div class="line" style="margin-top:10px;justify-content:center">
+      <button class="main" id="wback">⏪ 10</button>
+      <button class="main" id="wplay">▶️</button>
+      <button class="main" id="wpause">⏸️</button>
+      <button class="main" id="wfwd">10 ⏩</button>
+      <button class="main" id="wsync">🔄</button>
+    </div>
+    <form id="wload" class="line">
+      <input class="field" id="wlink" placeholder="YouTube link paste karo">
+      <button class="main">Lagao</button>
+    </form>
+    <div class="chatbox">
+      <div id="wmsgs" style="height:18vh;overflow-y:auto"></div>
+      <form id="wform" class="line" style="margin:8px 0 0">
+        <input class="field" id="wmsg" placeholder="Message likho..." autocomplete="off" maxlength="200">
+        <button class="main">Bhejo</button>
+      </form>
+    </div>
+    <button id="wleave" style="color:#f43f5e;margin-top:10px">Room chhodo</button>
+  </div>`;
+
+let fb, room = null, state = null, player = null, ready = null, offset = 0;
+const say = text => q("wstatus").textContent = text;
+const fail = e => say("Error: " + e.message);
+const now = () => Date.now() + offset;
+
+// Room ke hisaab se video abhi kis second par hona chahiye
+const target = () => state.t + (state.playing ? Math.max(0, now() - state.ts) / 1000 : 0);
+
+function videoId(link) {
+  const m = link.trim().match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/|^)([\w-]{11})(?:[?&#/]|$)/);
+  return m && m[1];
+}
+
+function loadPlayer() {
+  return ready ||= new Promise(done => {
+    const make = () => {
+      player = new YT.Player("wplayer", {
+        width: "100%", height: "100%",
+        playerVars: { playsinline: 1, rel: 0 },
+        events: {
+          onReady: () => done(),
+          onError: e => say("Ye video yahan nahi chal sakta (" + e.data + "), doosra try karo")
+        }
+      });
+    };
+    if (window.YT?.Player) return make();
+    window.onYouTubeIframeAPIReady = make;
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+  });
+}
+
+async function apply() {
+  if (!state?.v) return;
+  await loadPlayer();
+  const at = target();
+  if (player.getVideoData()?.video_id !== state.v) {
+    player[state.playing ? "loadVideoById" : "cueVideoById"](state.v, at);
+  } else {
+    player.seekTo(at, true);
+    player[state.playing ? "playVideo" : "pauseVideo"]();
+  }
+}
+
+async function firebase() {
+  const [{ getApp }, db, { getAuth }] = await Promise.all(
+    ["app", "database", "auth"].map(x => import(SDK + x + ".js")));
+  if (!getAuth(getApp()).currentUser) throw new Error("pehle Chat tab me login karo");
+  fb = { ...db, database: db.getDatabase(getApp()), uid: getAuth(getApp()).currentUser.uid };
+  // .info wale path get() se nahi padhe jaate, onValue chahiye
+  fb.onValue(fb.ref(fb.database, ".info/serverTimeOffset"), snap => offset = snap.val() || 0, { onlyOnce: true });
+}
+
+const at = path => fb.ref(fb.database, "rooms/" + room.code + path);
+
+function enter(code) {
+  room = { code, stops: [] };
+  q("wlobby").classList.add("hide");
+  q("wroom").classList.remove("hide");
+  q("wmsgs").replaceChildren();
+  say("Room code: " + code);
+  room.stops = [
+    fb.onValue(at("/watch"), snap => { state = snap.val(); apply().catch(fail); }, fail),
+    fb.onChildAdded(at("/chat"), snap => {
+      const line = document.createElement("div");
+      line.textContent = (snap.val().from === fb.uid ? "Aap: " : "Dost: ") + snap.val().text;
+      q("wmsgs").appendChild(line);
+      q("wmsgs").scrollTop = q("wmsgs").scrollHeight;
+    }, fail)
+  ];
+}
+
+function publish(change) {
+  if (!room || !state) return;
+  const t = player?.getCurrentTime?.() || 0;
+  fb.set(at("/watch"), { v: state.v, playing: state.playing, t, ...change, ts: fb.serverTimestamp() }).catch(fail);
+}
+
+async function createWatch() {
+  try {
+    await firebase();
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    await fb.set(fb.ref(fb.database, "rooms/" + code), { watch: { v: "", playing: false, t: 0, ts: fb.serverTimestamp() } });
+    enter(code);
+    return code;
+  } catch (e) { fail(e); }
+}
+q("wcreate").onclick = createWatch;
+window.createWatch = createWatch;
+q("wjoin").onclick = async () => {
+  const code = q("wcode").value.trim();
+  if (!/^\d{6}$/.test(code)) return say("6 number ka code dalo");
+  try {
+    await firebase();
+    if (!(await fb.get(fb.ref(fb.database, "rooms/" + code + "/watch"))).exists()) return say("Ye watch room nahi mila");
+    enter(code);
+  } catch (e) { fail(e); }
+};
+q("wload").onsubmit = e => {
+  e.preventDefault();
+  const v = videoId(q("wlink").value);
+  if (!v) return say("YouTube link sahi nahi hai");
+  say("Room code: " + room.code);
+  publish({ v, playing: true, t: 0 });
+  q("wlink").value = "";
+};
+q("wplay").onclick = () => publish({ playing: true });
+q("wpause").onclick = () => publish({ playing: false });
+q("wback").onclick = () => publish({ t: Math.max(0, (player?.getCurrentTime?.() || 0) - 10) });
+q("wfwd").onclick = () => publish({ t: (player?.getCurrentTime?.() || 0) + 10 });
+q("wsync").onclick = () => apply().catch(fail);
+q("wform").onsubmit = e => {
+  e.preventDefault();
+  const text = q("wmsg").value.trim();
+  if (!text || !room) return;
+  fb.push(at("/chat"), { from: fb.uid, text }).catch(fail);
+  q("wmsg").value = "";
+};
+q("wleave").onclick = () => {
+  room.stops.forEach(stop => stop());
+  room = state = null;
+  player?.stopVideo?.();
+  q("wroom").classList.add("hide");
+  q("wlobby").classList.remove("hide");
+  say("Room chhod diya");
+};
+// === FILE KHATAM ===
+</script>
+<script type="module">
+// RYNOX Car Racing: computer, 2 player aur online
+const q = id => document.getElementById(id);
+const SDK = "https://www.gstatic.com/firebasejs/13.5.1/firebase-";
+const GOAL = 3000, SPEED = 180, GAP = 170, ROWS = Math.floor(GOAL / GAP);
+
+document.head.insertAdjacentHTML("beforeend", `<style>
+  #rcanvas{display:block;width:100%;max-width:340px;aspect-ratio:340/420;max-height:52vh;object-fit:contain;margin:6px auto;border-radius:14px}
+  .pads{display:flex;gap:12px;justify-content:center}
+  .pad{display:flex;gap:6px;flex:1;max-width:170px}
+  .pad button{flex:1;padding:14px 0;font-size:22px;border-radius:14px;background:#7c3aed;touch-action:manipulation;user-select:none}
+  #rmsgs{height:7vh;overflow-y:auto;font-size:14px}
+  #rlobby{flex-wrap:wrap}
+</style>`);
+
+q("ttt").insertAdjacentHTML("afterend", `<section class="screen center" id="race">
+  <button id="rback" style="display:block;color:#c084fc">← Games</button>
+  <div class="modes" style="display:flex;gap:6px;justify-content:center">
+    <button id="rtwo">👥 2 Player</button><button id="rcpu">🤖 Computer</button><button id="rnet">🌐 Online</button>
+  </div>
+  <div id="rlobby" class="line hide" style="margin:8px 0 0">
+    <button class="main" id="rcreate">Room banao</button>
+    <input class="field" id="rcode" inputmode="numeric" maxlength="6" placeholder="Code">
+    <button class="main" id="rjoin">Join</button>
+    <div class="pick" data-kind="race"></div>
+  </div>
+  <p style="margin:6px 0 0"><b id="rstatus"></b></p>
+  <canvas id="rcanvas" width="340" height="420"></canvas>
+  <div class="pads">
+    <div class="pad"><button data-car="0" data-dir="-1">◀</button><button data-car="0" data-dir="1">▶</button></div>
+    <div class="pad hide" id="rpad2"><button data-car="1" data-dir="-1">◀</button><button data-car="1" data-dir="1">▶</button></div>
+  </div>
+  <button class="main" id="rstart" style="margin-top:8px">🏁 Race shuru</button>
+  <div class="chatbox hide" id="rchat" style="margin-top:8px">
+    <div id="rmsgs"></div>
+    <form id="rform" class="line" style="margin:0">
+      <input class="field" id="rmsg" placeholder="Message likho..." autocomplete="off" maxlength="200">
+      <button class="main">Bhejo</button>
+    </form>
+  </div>
+</section>`);
+
+const ctx = q("rcanvas").getContext("2d");
+let mode = "cpu", net = null, cars, rocks, startAt = 0, running = false, frame, last = 0;
+const say = text => q("rstatus").textContent = text;
+const serverNow = () => Date.now() + (net?.offset || 0);
+
+// Ek hi seed se dono phones par same rukawatein banti hain
+function makeRocks(seed) {
+  let x = seed;
+  return Array.from({ length: ROWS - 1 }, (_, i) => {
+    x = (x * 48271) % 2147483647;
+    return { at: (i + 2) * GAP, lane: x % 3 };
+  });
+}
+const newCar = () => ({ lane: 1, dist: 0, slow: 0, done: 0, hit: new Set() });
+const names = () => mode === "two" ? ["Player 1", "Player 2"] : mode === "cpu" ? ["Aap", "Computer"] : ["Aap", "Dost"];
+
+// 3D jaisa nazara: door ki cheezein chhoti, paas ki badi
+function box(x, y, w, h, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.fill();
+}
+function quad(color, ...p) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(p[0], p[1]);
+  for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+  ctx.fill();
+}
+
+// Peeche se dikhne wali sports car; (x, y) = pahiyon ke neeche ka beech
+function drawCar(x, y, s, color, dark, braking) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.fillStyle = "#0008";
+  ctx.beginPath(); ctx.ellipse(0, 0, 44, 9, 0, 0, 7); ctx.fill();
+  box(-41, -22, 17, 23, 5, "#05040a");
+  box(24, -22, 17, 23, 5, "#05040a");
+  quad(dark, -25, -38, -17, -58, 17, -58, 25, -38);
+  quad("#9be8ff", -20, -39, -14, -53, 14, -53, 20, -39);
+  const paint = ctx.createLinearGradient(0, -42, 0, -8);
+  paint.addColorStop(0, color);
+  paint.addColorStop(1, dark);
+  box(-37, -41, 74, 33, 10, paint);
+  box(-39, -44, 78, 6, 3, dark);
+  ctx.shadowColor = "#ff2d55";
+  ctx.shadowBlur = braking ? 22 : 10;
+  box(-32, -31, 20, 7, 3, "#ff2d55");
+  box(12, -31, 20, 7, 3, "#ff2d55");
+  ctx.shadowBlur = 0;
+  box(-12, -19, 24, 8, 2, "#f5f3ff");
+  ctx.restore();
+}
+
+function drawBarrier(x, y, s) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  box(-30, -10, 7, 12, 2, "#c7c3d9");
+  box(23, -10, 7, 12, 2, "#c7c3d9");
+  box(-36, -34, 72, 25, 5, "#ff9f1c");
+  for (let i = -30; i < 24; i += 22) quad("#fff", i, -9, i + 12, -34, i + 22, -34, i + 10, -9);
+  ctx.shadowColor = "#ffd60a";
+  ctx.shadowBlur = 14;
+  box(-28, -42, 8, 8, 4, "#ffd60a");
+  box(20, -42, 8, 8, 4, "#ffd60a");
+  ctx.restore();
+}
+
+// Ek sadak: me = jiska nazara hai, rival = saamne/saath wali car (ho to)
+function view(x0, w, me, color, dark, rival) {
+  const H = 420, horizon = 120, baseY = 392, cx = x0 + w / 2;
+  const half = w * 0.46, lane = half * 2 / 3;
+  const scale = z => 170 / (170 + z);
+  const py = s => horizon + (baseY - horizon) * s;
+  const px = (l, s) => cx + (l - 1) * lane * s;
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0, 0, w, H); ctx.clip();
+
+  const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+  sky.addColorStop(0, "#0b0624");
+  sky.addColorStop(0.6, "#3b1470");
+  sky.addColorStop(1, "#ff5f8f");
+  ctx.fillStyle = sky; ctx.fillRect(x0, 0, w, horizon);
+  const sun = ctx.createLinearGradient(0, 60, 0, horizon);
+  sun.addColorStop(0, "#ffe66d");
+  sun.addColorStop(1, "#ff4d8d");
+  ctx.fillStyle = sun;
+  ctx.beginPath(); ctx.arc(cx, horizon, Math.min(55, w * 0.22), Math.PI, 0); ctx.fill();
+  for (let i = 0, x = x0; x < x0 + w; i++, x += 22) {
+    const tall = 10 + (i * 37) % 34;
+    if (Math.abs(x + 9 - cx) > 50) box(x, horizon - tall, 18, tall, 2, "#160b33");
+  }
+
+  ctx.fillStyle = "#12082b"; ctx.fillRect(x0, horizon, w, H - horizon);
+  const far = scale(1400), near = 1.25;
+  quad("#26233a", px(1, far) - half * far, py(far), px(1, far) + half * far, py(far),
+    cx + half * near, py(near), cx - half * near, py(near));
+
+  // chalti hui pattiyan aur kinare
+  const step = 80, shift = me.dist % step;
+  for (let z = 1040 - shift; z > -step; z -= step) {
+    const a = scale(Math.max(z, -30)), b = scale(Math.max(z + step / 2, -30));
+    for (const side of [-1, 1]) {
+      const ea = cx + side * half * a, eb = cx + side * half * b;
+      quad("#22d3ee", ea, py(a), eb, py(b), eb + side * 7 * b, py(b), ea + side * 7 * a, py(a));
+      const d = side * lane / 2;
+      quad("#ffffffb0", cx + d * a - 2.5 * a, py(a), cx + d * b - 2.5 * b, py(b),
+        cx + d * b + 2.5 * b, py(b), cx + d * a + 2.5 * a, py(a));
+      // sadak kinare neon khambe
+      const pole = cx + side * (half + 30) * a;
+      box(pole - 2 * a, py(a) - 70 * a, 4 * a, 70 * a, 1, "#5b4b8a");
+      box(pole - 6 * a, py(a) - 76 * a, 12 * a, 9 * a, 3 * a, side < 0 ? "#f472b6" : "#c084fc");
+    }
+  }
+
+  const carScale = Math.min(1, lane / 88);
+  const things = rocks.map(r => ({ z: r.at - me.dist, lane: r.lane }));
+  const finish = GOAL - me.dist;
+  if (finish < 1100 && finish > -20) things.push({ z: finish, finish: true });
+  if (rival) things.push({ z: rival.dist - me.dist, lane: rival.lane, rival: true });
+  things.sort((a, b) => b.z - a.z);
+
+  const mine = () => {
+    if (me.slow > 0) ctx.globalAlpha = 0.55 + 0.45 * Math.abs(Math.sin(me.slow * 18));
+    drawCar(px(me.x, 1), baseY, carScale, color, dark, me.slow > 0);
+    ctx.globalAlpha = 1;
+  };
+  let drawn = false;
+  for (const t of things) {
+    if (!drawn && t.z < 0) { mine(); drawn = true; }
+    if (t.z > 1100 || t.z < -45) continue;
+    const s = scale(t.z), y = py(s);
+    if (t.finish) {
+      const size = half * 2 * s / 10;
+      for (let i = 0; i < 20; i++)
+        box(cx - half * s + (i % 10) * size, y - (i < 10 ? size * 2 : size), size, size, 0, (i + (i < 10 ? 0 : 1)) % 2 ? "#fff" : "#111");
+    } else if (t.rival) {
+      ctx.globalAlpha = 0.75;
+      drawCar(px(t.lane, s), y, s * carScale, "#22d3ee", "#0e7490", false);
+      ctx.globalAlpha = 1;
+    } else drawBarrier(px(t.lane, s), y, s * carScale);
+  }
+  if (!drawn) mine();
+  ctx.restore();
+}
+
+function draw() {
+  const [a, b] = cars;
+  for (const car of cars) {
+    car.x ??= car.lane;
+    car.x += (car.lane - car.x) * 0.3; // lane badalna smooth
+  }
+  ctx.clearRect(0, 0, 340, 420);
+  if (mode === "two") {
+    view(0, 168, a, "#d8b4fe", "#6d28d9");
+    view(172, 168, b, "#67e8f9", "#0e7490");
+  } else view(0, 340, a, "#d8b4fe", "#6d28d9", b);
+
+  // upar progress bar
+  const who = names();
+  cars.forEach((car, i) => {
+    const done = Math.min(1, car.dist / GOAL), y = 8 + i * 20;
+    box(8, y, 324, 16, 8, "#0009");
+    box(8, y, Math.max(16, 324 * done), 16, 8, i ? "#0891b2" : "#9333ea");
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("🏎️ " + who[i] + "  " + Math.floor(done * 100) + "%", 16, y + 12);
+  });
+}
+
+function drive(car, dt, t) {
+  if (car.done) return;
+  car.slow = Math.max(0, car.slow - dt);
+  car.dist += SPEED * (car.slow > 0 ? 0.35 : 1) * dt;
+  for (const rock of rocks) {
+    if (!car.hit.has(rock.at) && rock.lane === car.lane && Math.abs(rock.at - car.dist) < 30) {
+      car.hit.add(rock.at);
+      car.slow = 1;
+    }
+  }
+  if (car.dist >= GOAL) car.done = t;
+}
+
+function computer(car, dt) {
+  const ahead = rocks.find(r => r.at > car.dist + 20 && r.at - car.dist < 90);
+  // kabhi-kabhi chook jata hai, taaki aap jeet sako
+  if (ahead && ahead.lane === car.lane && Math.random() < dt * 6) car.lane = car.lane === 1 ? (Math.random() < .5 ? 0 : 2) : 1;
+}
+
+function result() {
+  const [a, b] = cars;
+  if (!a.done && !b.done) return false;
+  if (mode === "net" && !b.done) { say("Aap pahunch gaye! Dost ka wait..."); return false; }
+  const aWins = a.done && (!b.done || a.done <= b.done);
+  say(mode === "two" ? names()[aWins ? 0 : 1] + " jeet gaya! 🏆"
+    : aWins ? "Aap jeet gaye! 🏆" : names()[1] + " jeet gaya!");
+  if (mode === "net" && aWins) window.reportWin?.("race" + startAt);
+  return true;
+}
+
+function loop(now) {
+  if (!running || !q("race").classList.contains("on")) { running = false; return; }
+  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  last = now;
+  const t = serverNow() - startAt;
+  if (t < 0) say("Taiyar... " + Math.ceil(-t / 1000));
+  else {
+    say("Bhago! 🏎️");
+    drive(cars[0], dt, t);
+    if (mode !== "net") {
+      if (mode === "cpu") computer(cars[1], dt);
+      drive(cars[1], dt, t);
+    }
+    net?.push();
+    if (result()) { running = false; net?.push(true); }
+  }
+  draw();
+  if (running) frame = requestAnimationFrame(loop);
+}
+
+function begin(seed, at) {
+  cancelAnimationFrame(frame);
+  cars = [newCar(), newCar()];
+  rocks = makeRocks(seed);
+  startAt = at;
+  running = true;
+  last = 0;
+  frame = requestAnimationFrame(loop);
+}
+
+function idle(text) {
+  cancelAnimationFrame(frame);
+  running = false;
+  cars = [newCar(), newCar()];
+  rocks = makeRocks(1);
+  draw();
+  say(text);
+}
+
+function setMode(next) {
+  net?.stop();
+  net = null;
+  mode = next;
+  for (const [id, m] of [["rtwo", "two"], ["rcpu", "cpu"], ["rnet", "net"]]) q(id).classList.toggle("on", m === next);
+  q("rlobby").classList.toggle("hide", next !== "net");
+  q("rchat").classList.toggle("hide", next !== "net");
+  q("rpad2").classList.toggle("hide", next !== "two");
+  q("rmsgs").replaceChildren();
+  idle(next === "net" ? "Dost ko bulao ya code dalo" : "◀ ▶ se rukawat se bacho");
+}
+
+function steer(i, dir) {
+  if (cars[i]) cars[i].lane = Math.max(0, Math.min(2, cars[i].lane + dir));
+  if (!running) { if (cars[i]) cars[i].x = cars[i].lane; draw(); }
+}
+
+async function firebase() {
+  const [{ getApp }, db, { getAuth }] = await Promise.all(
+    ["app", "database", "auth"].map(x => import(SDK + x + ".js")));
+  if (!getAuth(getApp()).currentUser) throw new Error("pehle Chat tab me login karo");
+  return { ...db, database: db.getDatabase(getApp()) };
+}
+
+function enter(fb, code, me) {
+  const at = path => fb.ref(fb.database, "rooms/" + code + path);
+  const fail = e => say("Error: " + e.message);
+  const other = me === "host" ? "guest" : "host";
+  let sent = 0, round = 0, stops = [];
+  net = {
+    offset: 0,
+    push(force) {
+      if (!force && Date.now() - sent < 120) return;
+      sent = Date.now();
+      const c = cars[0];
+      fb.set(at("/cars/" + me), { round, lane: c.lane, dist: Math.round(c.dist), done: c.done }).catch(fail);
+    },
+    start: () => fb.set(at("/race"), { seed: 1 + Math.floor(Math.random() * 1e6), at: serverNow() + 4000 }).catch(fail),
+    send: text => fb.push(at("/chat"), { from: me, text }).catch(fail),
+    stop: () => stops.forEach(stop => stop())
+  };
+  q("rlobby").classList.add("hide");
+  say(me === "host" ? "Code " + code + " · dost ka wait..." : "Jud gaye, race aa rahi hai...");
+  fb.onValue(fb.ref(fb.database, ".info/serverTimeOffset"), s => { if (net) net.offset = s.val() || 0; }, { onlyOnce: true });
+  stops = [
+    fb.onValue(at("/race"), snap => {
+      const race = snap.val();
+      if (!race?.at) return;
+      round = race.at;
+      begin(race.seed, race.at);
+    }, fail),
+    fb.onValue(at("/cars/" + other), snap => {
+      const c = snap.val();
+      if (!c || c.round !== round || !cars) return;
+      Object.assign(cars[1], { lane: c.lane, dist: c.dist, done: c.done });
+      draw();
+      if (!running && cars[0].done) result();
+    }, fail),
+    fb.onChildAdded(at("/chat"), snap => {
+      const line = document.createElement("div");
+      line.textContent = (snap.val().from === me ? "Aap: " : "Dost: ") + snap.val().text;
+      q("rmsgs").appendChild(line);
+      q("rmsgs").scrollTop = q("rmsgs").scrollHeight;
+    }, fail)
+  ];
+  // host: dost ke judte hi race shuru
+  if (me === "host") stops.push(fb.onValue(at("/guest"), s => { if (s.val() && !round) net.start(); }, fail));
+}
+
+async function createRace() {
+  try {
+    const fb = await firebase();
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    await fb.set(fb.ref(fb.database, "rooms/" + code), { race: { seed: 1 } });
+    net?.stop();
+    enter(fb, code, "host");
+    return code;
+  } catch (e) { say("Error: " + e.message); }
+}
+async function joinRace(code) {
+  if (!/^\d{6}$/.test(code)) return say("6 number ka code dalo");
+  try {
+    const fb = await firebase();
+    const room = path => fb.ref(fb.database, "rooms/" + code + path);
+    if (!(await fb.get(room("/race"))).exists()) return say("Ye race room nahi mila");
+    const seat = await fb.runTransaction(room("/guest"), g => g ? undefined : true);
+    if (!seat.committed) return say("Room full hai");
+    net?.stop();
+    enter(fb, code, "guest");
+  } catch (e) { say("Error: " + e.message); }
+}
+
+q("rcreate").onclick = createRace;
+q("rjoin").onclick = () => joinRace(q("rcode").value.trim());
+q("rtwo").onclick = () => setMode("two");
+q("rcpu").onclick = () => setMode("cpu");
+q("rnet").onclick = () => setMode("net");
+q("rstart").onclick = () => {
+  if (mode !== "net") begin(1 + Math.floor(Math.random() * 1e6), Date.now() + 3000);
+  else if (net) net.start();
+  else say("Pehle dost ko bulao");
+};
+document.querySelectorAll("#race [data-car]").forEach(b =>
+  b.onpointerdown = () => steer(+b.dataset.car, +b.dataset.dir));
+q("rform").onsubmit = e => {
+  e.preventDefault();
+  const text = q("rmsg").value.trim();
+  if (!text || !net) return;
+  net.send(text);
+  q("rmsg").value = "";
+};
+q("rback").onclick = () => { idle(""); setMode(mode); go("games"); };
+
+const card = [...document.querySelectorAll("#games button")].find(b => b.textContent.includes("Car Racing"));
+card.disabled = false;
+card.querySelector("small").textContent = "Computer, 2 player ya online";
+card.onclick = () => { go("race"); document.body.classList.add("playing"); };
+window.openRace = () => { card.onclick(); q("rnet").click(); };
+window.createRace = createRace;
+window.joinRace = joinRace;
+setMode("cpu");
+</script>
+<script type="module">
+// RYNOX Drawing: saath me banao, dono ko live dikhta hai
+const q = id => document.getElementById(id);
+const SDK = "https://www.gstatic.com/firebasejs/13.5.1/firebase-";
+
+document.head.insertAdjacentHTML("beforeend", `<style>
+  #pcanvas{display:block;width:100%;max-width:min(360px,48vh);aspect-ratio:1;margin:8px auto;border-radius:14px;background:#fff;touch-action:none}
+  .tools{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+  .tools button{width:32px;height:32px;border-radius:50%;border:2px solid #ffffff55;padding:0}
+  .tools button.on{border-color:#fff;box-shadow:0 0 0 3px #c084fc}
+  #pmsgs{height:7vh;overflow-y:auto;font-size:14px}
+  #plobby{flex-wrap:wrap}
+</style>`);
+
+q("ttt").insertAdjacentHTML("afterend", `<section class="screen center" id="paint">
+  <button id="pback" style="display:block;color:#c084fc">← Games</button>
+  <div id="plobby" class="line" style="margin:4px 0 0">
+    <button class="main" id="pcreate">Room banao</button>
+    <input class="field" id="pcode" inputmode="numeric" maxlength="6" placeholder="Code">
+    <button class="main" id="pjoin">Join</button>
+    <div class="pick" data-kind="draw"></div>
+  </div>
+  <p style="margin:6px 0 0"><b id="pstatus">Akele banao, ya dost ko bulao</b></p>
+  <canvas id="pcanvas" width="1000" height="1000"></canvas>
+  <div class="tools" id="pcolors"></div>
+  <div class="line" style="justify-content:center;margin:8px 0 0">
+    <input type="range" id="psize" min="4" max="60" value="12">
+    <button class="main" id="pclear">🗑️ Saaf</button>
+    <button class="main hide" id="pleave">Chhodo</button>
+  </div>
+  <div class="chatbox hide" id="pchat" style="margin-top:8px">
+    <div id="pmsgs"></div>
+    <form id="pform" class="line" style="margin:0">
+      <input class="field" id="pmsg" placeholder="Message likho..." autocomplete="off" maxlength="200">
+      <button class="main">Bhejo</button>
+    </form>
+  </div>
+</section>`);
+
+const canvas = q("pcanvas"), ctx = canvas.getContext("2d");
+let color = "#111111", net = null, points = null, sentAt = 0;
+const say = text => q("pstatus").textContent = text;
+const wipe = () => ctx.clearRect(0, 0, 1000, 1000);
+
+for (const c of ["#111111", "#ef4444", "#f59e0b", "#22c55e", "#2563eb", "#9333ea", "#ec4899", "#ffffff"]) {
+  const b = document.createElement("button");
+  b.style.background = c;
+  b.title = c === "#ffffff" ? "Rubber" : c;
+  if (c === "#ffffff") b.textContent = "🧽";
+  b.className = c === color ? "on" : "";
+  b.onclick = () => {
+    color = c;
+    q("pcolors").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  };
+  q("pcolors").appendChild(b);
+}
+
+// p = [x1, y1, x2, y2, ...] 0 se 1000 tak, taaki har phone par same dikhe
+function paint({ c, w, p }) {
+  ctx.strokeStyle = c;
+  ctx.lineWidth = w;
+  ctx.lineCap = ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(p[0], p[1]);
+  for (let i = 0; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+  ctx.stroke();
+}
+
+const spot = e => {
+  const r = canvas.getBoundingClientRect();
+  return [Math.round((e.clientX - r.left) / r.width * 1000), Math.round((e.clientY - r.top) / r.height * 1000)];
+};
+const stroke = p => ({ c: color, w: +q("psize").value, p });
+
+// line ke tukde bhejte raho, taaki dost ko banate hue dikhe
+function flush() {
+  if (net && points?.length >= 2) net.stroke(stroke(points));
+  if (points) points = points.slice(-2);
+  sentAt = Date.now();
+}
+canvas.onpointerdown = e => {
+  canvas.setPointerCapture(e.pointerId);
+  points = spot(e);
+  sentAt = Date.now();
+  paint(stroke(points));
+};
+canvas.onpointermove = e => {
+  if (!points) return;
+  const [x, y] = spot(e);
+  paint(stroke([...points.slice(-2), x, y]));
+  points.push(x, y);
+  if (Date.now() - sentAt > 120) flush();
+};
+canvas.onpointerup = canvas.onpointercancel = () => {
+  if (points) flush();
+  points = null;
+};
+
+async function firebase() {
+  const [{ getApp }, db, { getAuth }] = await Promise.all(
+    ["app", "database", "auth"].map(x => import(SDK + x + ".js")));
+  if (!getAuth(getApp()).currentUser) throw new Error("pehle Chat tab me login karo");
+  return { ...db, database: db.getDatabase(getApp()), uid: getAuth(getApp()).currentUser.uid };
+}
+
+function leave() {
+  net?.stop();
+  net = null;
+  wipe();
+  q("plobby").classList.remove("hide");
+  q("pchat").classList.add("hide");
+  q("pleave").classList.add("hide");
+  say("Akele banao, ya dost ko bulao");
+}
+
+function enter(fb, code) {
+  leave();
+  const at = path => fb.ref(fb.database, "rooms/" + code + path);
+  const fail = e => say("Error: " + e.message);
+  net = {
+    stroke: s => fb.push(at("/strokes"), s).catch(fail),
+    clear: () => fb.remove(at("/strokes")).catch(fail),
+    send: text => fb.push(at("/chat"), { from: fb.uid, text }).catch(fail)
+  };
+  const stops = [
+    fb.onChildAdded(at("/strokes"), snap => paint(snap.val()), fail),
+    fb.onValue(at("/strokes"), snap => { if (!snap.exists()) wipe(); }, fail),
+    fb.onChildAdded(at("/chat"), snap => {
+      const line = document.createElement("div");
+      line.textContent = (snap.val().from === fb.uid ? "Aap: " : "Dost: ") + snap.val().text;
+      q("pmsgs").appendChild(line);
+      q("pmsgs").scrollTop = q("pmsgs").scrollHeight;
+    }, fail)
+  ];
+  net.stop = () => stops.forEach(stop => stop());
+  q("pmsgs").replaceChildren();
+  q("plobby").classList.add("hide");
+  q("pchat").classList.remove("hide");
+  q("pleave").classList.remove("hide");
+  say("Code " + code + " · saath me banao 🎨");
+}
+
+async function createDraw() {
+  try {
+    const fb = await firebase();
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    await fb.set(fb.ref(fb.database, "rooms/" + code), { paint: true });
+    enter(fb, code);
+    return code;
+  } catch (e) { say("Error: " + e.message); }
+}
+async function joinDraw(code) {
+  if (!/^\d{6}$/.test(code)) return say("6 number ka code dalo");
+  try {
+    const fb = await firebase();
+    if (!(await fb.get(fb.ref(fb.database, "rooms/" + code + "/paint"))).exists()) return say("Ye drawing room nahi mila");
+    enter(fb, code);
+  } catch (e) { say("Error: " + e.message); }
+}
+
+q("pcreate").onclick = createDraw;
+q("pjoin").onclick = () => joinDraw(q("pcode").value.trim());
+q("pclear").onclick = () => {
+  if (!confirm("Poori drawing saaf karein?")) return;
+  wipe();
+  net?.clear();
+};
+q("pleave").onclick = leave;
+q("pform").onsubmit = e => {
+  e.preventDefault();
+  const text = q("pmsg").value.trim();
+  if (!text || !net) return;
+  net.send(text);
+  q("pmsg").value = "";
+};
+q("pback").onclick = () => go("games");
+
+const card = document.createElement("button");
+card.className = "card row";
+card.innerHTML = "<b>🎨 Drawing</b><small>Saath me banao</small>";
+q("games").appendChild(card);
+card.onclick = () => { go("paint"); document.body.classList.add("playing"); };
+window.openDraw = card.onclick;
+window.createDraw = createDraw;
+window.joinDraw = joinDraw;
+</script>
+<script type="module">
+// RYNOX Couple: profile, din counter, wins, mini games, photo/voice, app lock
+import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getDatabase, ref, get, set, push, remove, onValue, increment, serverTimestamp, runTransaction }
+  from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const q = id => document.getElementById(id);
+const auth = getAuth(getApp()), db = getDatabase(getApp());
+const at = path => ref(db, path);
+const el = (tag, text = "", cls = "") => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+const AVATARS = ["👦", "👧", "🧔", "👩", "🦊", "🐼", "🐰", "🐯"];
+let me = null, friends = {}, partner = null, profiles = {}, couple = {}, stops = [], coupleStops = [];
+
+document.head.insertAdjacentHTML("beforeend", `<style>
+  #coupleCard{margin:14px 0;padding:18px;border-radius:24px;text-align:center;border:1px solid #f472b655;background:linear-gradient(150deg,#2a1440,#15122a)}
+  .faces{font-size:44px}.counter{display:flex;gap:8px;margin:12px 0}
+  .counter div{flex:1;padding:10px;border-radius:14px;background:#ffffff12;font-size:12px}
+  .counter b{display:block;font-size:26px}
+  .opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+  .opts button{padding:16px 20px;border-radius:18px;border:1px solid #c084fc;font-size:20px}
+  .opts button.on{background:#7c3aed}
+  #dmList img{max-width:200px;border-radius:10px;display:block}
+  #dmList audio{width:210px;display:block}
+  #lock{position:fixed;inset:0;z-index:50;background:#0a0914;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px}
+</style>`);
+
+/* ---------- Couple card aur wins ---------- */
+q("home").insertAdjacentHTML("afterbegin", `<div id="coupleCard"></div>`);
+
+function span(from, to) {
+  let y = to.getFullYear() - from.getFullYear(), m = to.getMonth() - from.getMonth(), d = to.getDate() - from.getDate();
+  if (d < 0) { m--; d += new Date(to.getFullYear(), to.getMonth(), 0).getDate(); }
+  if (m < 0) { y--; m += 12; }
+  return [y, m, Math.max(0, d)];
+}
+
+const pairPath = () => "couple/" + [me.uid, partner].sort().join("/");
+
+function drawCouple() {
+  const card = q("coupleCard");
+  card.replaceChildren();
+  if (!me) return card.append(el("p", "💑 Couple profile ke liye Chat tab me login karo"));
+
+  if (!partner || !friends[partner]) {
+    card.append(el("b", "💑 Apna partner chuno"));
+    const list = Object.entries(friends).map(([uid, f]) => {
+      const b = el("button", "❤️ " + f.name, "main");
+      b.onclick = () => set(at("partner/" + me.uid), uid).catch(fail);
+      return b;
+    });
+    const box = el("div", "", "opts");
+    box.append(...(list.length ? list : [el("p", "Pehle Chat tab me friend add karo")]));
+    return card.append(box);
+  }
+
+  const mine = profiles[me.uid] || {}, theirs = profiles[partner] || {};
+  card.append(el("div", (mine.avatar || "👦") + " ❤️ " + (theirs.avatar || "👧"), "faces"),
+    el("b", (mine.name || "Aap") + " & " + (theirs.name || "Partner")));
+
+  if (couple.since) {
+    const from = new Date(couple.since + "T00:00:00"), today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const box = el("div", "", "counter");
+    span(from, today).forEach((n, i) => {
+      const item = el("div");
+      item.append(el("b", n), ["saal", "mahine", "din"][i]);
+      box.append(item);
+    });
+    const next = new Date(from);
+    next.setFullYear(today.getFullYear());
+    if (next < today) next.setFullYear(today.getFullYear() + 1);
+    const left = Math.round((next - today) / 864e5);
+    card.append(box, el("p", "Saath me " + Math.round((today - from) / 864e5) + " din · " +
+      (left ? "anniversary me " + left + " din" : "Happy Anniversary! 🎉")));
+  }
+
+  const wins = couple.wins || {};
+  card.append(el("p", "🏆 " + (mine.name || "Aap") + " " + (wins[me.uid] || 0) + "  —  " +
+    (wins[partner] || 0) + " " + (theirs.name || "Partner")));
+
+  const date = el("input", "", "field");
+  date.type = "date";
+  date.value = couple.since || "";
+  date.onchange = () => date.value && set(at(pairPath() + "/since"), date.value).catch(fail);
+  const faces = el("div", "", "opts");
+  faces.append(...AVATARS.map(a => {
+    const b = el("button", a, a === mine.avatar ? "on" : "");
+    b.onclick = () => set(at("users/" + me.uid + "/avatar"), a).catch(fail);
+    return b;
+  }));
+  const change = el("button", "Partner badlo");
+  change.onclick = () => remove(at("partner/" + me.uid)).catch(fail);
+  const edit = el("details");
+  edit.append(el("summary", "✏️ Date aur avatar badlo"), el("p", "Kab se saath ho?"), date, faces, change);
+  card.append(edit);
+}
+const fail = e => q("coupleCard").append(el("p", "Error: " + e.message));
+
+function listenCouple() {
+  coupleStops.forEach(stop => stop());
+  coupleStops = [];
+  couple = {};
+  if (partner) coupleStops = [
+    onValue(at("users/" + partner), s => { profiles[partner] = s.val(); drawCouple(); }, fail),
+    onValue(at(pairPath()), s => { couple = s.val() || {}; drawCouple(); }, fail)
+  ];
+  drawCouple();
+}
+
+// Jeet tabhi ginti hai jab saamne wala aapka partner ho (bulao / invite se khela game)
+const counted = new Set();
+window.reportWin = key => {
+  if (!me || !partner || window.rival !== partner || counted.has(key)) return;
+  counted.add(key);
+  set(at(pairPath() + "/wins/" + me.uid), increment(1)).catch(() => {});
+};
+
+onAuthStateChanged(auth, user => {
+  stops.forEach(stop => stop());
+  coupleStops.forEach(stop => stop());
+  stops = []; coupleStops = []; me = user; partner = null; friends = {}; profiles = {}; couple = {};
+  drawCouple();
+  if (!user) return;
+  stops = [
+    onValue(at("friends/" + user.uid), s => { friends = s.val() || {}; drawCouple(); }, fail),
+    onValue(at("users/" + user.uid), s => { profiles[user.uid] = s.val(); drawCouple(); }, fail),
+    onValue(at("partner/" + user.uid), s => { partner = s.val(); listenCouple(); }, fail)
+  ];
+});
+
+/* ---------- Mini games: Rock Paper Scissors, This or That ---------- */
+const MOVES = ["✊", "✋", "✌️"];
+const QUESTIONS = [
+  ["☕ Chai", "🥤 Cold drink"], ["🥟 Momos", "🫓 Panipuri"], ["🏔️ Pahad", "🏖️ Beach"], ["🌅 Subah", "🌙 Raat"],
+  ["📞 Call", "💬 Chat"], ["🎬 Movie", "🎮 Game"], ["🎁 Gift", "💌 Letter"], ["🌧️ Baarish", "❄️ Sardi"],
+  ["🍫 Chocolate", "🍨 Ice cream"], ["🏠 Ghar pe", "🛵 Ghoomne"]
+];
+let kind = "rps", room = null, round = 0, picks = {}, localPick = null, qIndex = 0;
+
+q("ttt").insertAdjacentHTML("afterend", `<section class="screen center" id="mini">
+  <button id="nback" style="display:block;color:#c084fc">← Games</button>
+  <h2 id="ntitle"></h2>
+  <div id="nlobby" class="line" style="flex-wrap:wrap">
+    <button class="main" id="ncreate">Room banao</button>
+    <input class="field" id="ncode" inputmode="numeric" maxlength="6" placeholder="Code">
+    <button class="main" id="njoin">Join</button>
+    <div class="pick" data-kind="rps"></div><div class="pick" data-kind="tot"></div>
+  </div>
+  <p id="nstatus"></p>
+  <div class="opts" id="nopts"></div>
+  <button class="main" id="nnext">Agla ➡️</button>
+</section>`);
+
+const say = text => q("nstatus").textContent = text;
+
+function drawMini() {
+  q("ntitle").textContent = kind === "rps" ? "✊✋✌️ Rock Paper Scissors" : "🤔 This or That";
+  document.querySelectorAll("#nlobby .pick").forEach(p => p.classList.toggle("hide", p.dataset.kind !== kind));
+  q("nlobby").classList.toggle("hide", !!room);
+  const options = kind === "rps" ? MOVES : QUESTIONS[(room ? round : qIndex) % QUESTIONS.length];
+  const mine = room ? picks[me.uid] : localPick?.mine;
+  q("nopts").replaceChildren(...options.map((o, i) => {
+    const b = el("button", o, mine === i ? "on" : "");
+    b.onclick = () => choose(i);
+    return b;
+  }));
+  if (!room) {
+    if (kind === "tot") return say(localPick ? "Aapki pasand: " + options[localPick.mine] + " · dost ko bulao" : "Chuno, ya dost ko bulao");
+    if (!localPick) return say("Computer ke saath khelo, ya dost ko bulao");
+    return say("Computer: " + MOVES[localPick.other] + " · " + outcome(localPick.mine, localPick.other));
+  }
+  const other = Object.keys(picks).find(uid => uid !== me.uid);
+  if (mine === undefined) return say("Code " + room.code + " · apni pasand chuno");
+  if (!other) return say("Code " + room.code + " · dost ka wait...");
+  if (kind === "tot") return say(picks[other] === mine ? "Dono ki pasand same! 💞" : "Dost ne chuna: " + options[picks[other]]);
+  say("Dost: " + MOVES[picks[other]] + " · " + outcome(mine, picks[other]));
+  if ((mine - picks[other] + 3) % 3 === 1) window.reportWin("rps" + room.code + "-" + round);
+}
+const outcome = (a, b) => a === b ? "Barabar!" : (a - b + 3) % 3 === 1 ? "Aap jeete! 🎉" : "Aap haare";
+
+function choose(i) {
+  if (!room) {
+    localPick = { mine: i, other: Math.floor(Math.random() * 3) };
+    return drawMini();
+  }
+  if (picks[me.uid] !== undefined) return;
+  set(at("rooms/" + room.code + "/picks/" + round + "/" + me.uid), i).catch(e => say("Error: " + e.message));
+}
+
+function leaveMini() {
+  room?.stops.forEach(stop => stop());
+  room?.pickStop?.();
+  room = null; picks = {}; round = 0; localPick = null;
+}
+
+function enter(code) {
+  leaveMini();
+  room = { code, stops: [] };
+  room.stops.push(onValue(at("rooms/" + code + "/round"), s => {
+    if (!room) return;
+    round = s.val() || 0;
+    picks = {};
+    room.pickStop?.();
+    room.pickStop = onValue(at("rooms/" + code + "/picks/" + round), p => { picks = p.val() || {}; drawMini(); });
+    drawMini();
+  }));
+}
+
+async function createMini(type) {
+  if (!me) return say("Pehle Chat tab me login karo");
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  try {
+    await set(at("rooms/" + code), { mini: type, round: 0 });
+    kind = type;
+    enter(code);
+    return code;
+  } catch (e) { say("Error: " + e.message); }
+}
+async function joinMini(code) {
+  if (!me) return say("Pehle Chat tab me login karo");
+  if (!/^\d{6}$/.test(code)) return say("6 number ka code dalo");
+  try {
+    const type = (await get(at("rooms/" + code + "/mini"))).val();
+    if (!type) return say("Ye room nahi mila");
+    kind = type;
+    enter(code);
+  } catch (e) { say("Error: " + e.message); }
+}
+
+function openMini(type) {
+  leaveMini();
+  kind = type;
+  go("mini");
+  document.body.classList.add("playing");
+  drawMini();
+}
+q("ncreate").onclick = () => createMini(kind);
+q("njoin").onclick = () => joinMini(q("ncode").value.trim());
+q("nnext").onclick = () => {
+  if (room) return runTransaction(at("rooms/" + room.code + "/round"), r => (r || 0) + 1);
+  localPick = null; qIndex++; drawMini();
+};
+q("nback").onclick = () => { leaveMini(); go("games"); };
+for (const [type, title] of [["rps", "✊ Rock Paper Scissors"], ["tot", "🤔 This or That"]]) {
+  const card = el("button", "", "card row");
+  card.append(el("b", title), el("small", type === "rps" ? "Computer ya online" : "Ek dusre ko jaano"));
+  card.onclick = () => openMini(type);
+  q("games").appendChild(card);
+}
+window.openMini = openMini;
+window.createMini = createMini;
+window.joinMini = joinMini;
+
+/* ---------- Chat me photo aur voice note ---------- */
+q("dmForm").insertAdjacentHTML("beforebegin", `<div class="line" style="margin-bottom:8px">
+  <button type="button" class="main" id="photoBtn">📷 Photo</button>
+  <button type="button" class="main" id="voiceBtn">🎤 Voice</button>
+  <input type="file" accept="image/*" id="photoInput" class="hide">
+</div>`);
+
+function sendMedia(path, label, media) {
+  if (media.length > 700000) return alert("File bahut badi hai, chhoti bhejo");
+  return push(at(path), { from: me.uid, text: label, media, time: serverTimestamp() })
+    .catch(e => alert("Nahi gaya: " + e.message));
+}
+
+q("photoBtn").onclick = () => q("photoInput").click();
+q("photoInput").onchange = async () => {
+  const file = q("photoInput").files[0], path = window.dmPath?.();
+  q("photoInput").value = "";
+  if (!file || !path) return;
+  try {
+    const image = await createImageBitmap(file);
+    const scale = Math.min(1, 800 / Math.max(image.width, image.height));
+    const canvas = el("canvas");
+    canvas.width = image.width * scale;
+    canvas.height = image.height * scale;
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    sendMedia(path, "📷 Photo", canvas.toDataURL("image/jpeg", 0.7));
+  } catch { alert("Ye photo nahi khul rahi"); }
+};
+
+let recorder = null;
+q("voiceBtn").onclick = async () => {
+  if (recorder) return recorder.stop();
+  const path = window.dmPath?.();
+  if (!path) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const parts = [];
+    recorder = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
+    recorder.ondataavailable = e => parts.push(e.data);
+    const limit = setTimeout(() => recorder?.stop(), 30000);
+    recorder.onstop = () => {
+      clearTimeout(limit);
+      stream.getTracks().forEach(t => t.stop());
+      q("voiceBtn").textContent = "🎤 Voice";
+      const reader = new FileReader();
+      reader.onload = () => sendMedia(path, "🎤 Voice note", reader.result);
+      reader.readAsDataURL(new Blob(parts, { type: recorder.mimeType }));
+      recorder = null;
+    };
+    recorder.start();
+    q("voiceBtn").textContent = "⏹️ Bhejo (30s)";
+  } catch { alert("Mic ki permission do"); }
+};
+
+/* ---------- App lock (4 number PIN, isi phone par) ---------- */
+const readPin = () => { try { return localStorage.getItem("rynoxPin"); } catch { return null; } };
+const hash = async pin => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("rynox" + pin)))].join(".");
+
+q("profile").insertAdjacentHTML("beforeend", `<button class="main" id="lockBtn" style="margin-top:12px"></button>`);
+const lockLabel = () => q("lockBtn").textContent = readPin() ? "🔓 App lock hatao" : "🔒 App lock lagao";
+q("lockBtn").onclick = async () => {
+  if (readPin()) localStorage.removeItem("rynoxPin");
+  else {
+    const pin = prompt("4 number ka PIN banao");
+    if (pin === null) return;
+    if (!/^\d{4}$/.test(pin)) return alert("Sirf 4 number");
+    localStorage.setItem("rynoxPin", await hash(pin));
+  }
+  lockLabel();
+};
+
+function lock() {
+  if (!readPin() || q("lock")) return;
+  const screen = el("div");
+  screen.id = "lock";
+  const input = el("input", "", "field");
+  Object.assign(input, { type: "password", inputMode: "numeric", maxLength: 4, placeholder: "PIN" });
+  const note = el("p", "🔒 PIN dalo");
+  input.oninput = async () => {
+    if (input.value.length < 4) return;
+    if (await hash(input.value) === readPin()) return screen.remove();
+    input.value = "";
+    note.textContent = "Galat PIN";
+  };
+  const forgot = el("button", "PIN bhool gaye? (logout hoga)");
+  forgot.onclick = () => { q("logout").click(); localStorage.removeItem("rynoxPin"); screen.remove(); lockLabel(); };
+  screen.append(el("div", "RYNOX", "logo"), note, input, forgot);
+  document.body.appendChild(screen);
+}
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (hiddenAt && Date.now() - hiddenAt > 60000) lock();
+});
+lockLabel();
+lock();
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getDatabase, ref, get, set, push, onValue, runTransaction }
+  from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const q = id => document.getElementById(id);
+const auth = getAuth(getApp()), db = getDatabase(getApp());
+const at = path => ref(db, path);
+const el = (tag, text = "", cls = "") => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+let me = null, partner = null, partnerStop = null;
+
+const TITLES = { four: "🔴 Four in a Row", hang: "🪢 Hangman", word: "🔤 Word Guess", ludo: "🎲 Ludo" };
+const HANG_WORDS = "PANIPURI MOMOS CHOCOLATE SHAADI PYAAR CHAND BAARISH GULAB SAMOSA JALEBI SAFAR SITARA DOSTI MUSKAN TOHFA KHUSHI SAMUNDAR PAHAD FLOWER BUTTERFLY RAINBOW PROMISE FOREVER TOGETHER SURPRISE BIRTHDAY HOLIDAY PICNIC CAMERA PAINTING GUITAR CUPCAKE".split(" ");
+const FIVE = "HEART SMILE SWEET DREAM HAPPY ANGEL BEACH CANDY DANCE LIGHT MUSIC PARTY RIVER NIGHT MANGO APPLE BREAD CHAIR CLOUD EARTH FRUIT GRAPE HONEY HOUSE JUICE LAUGH LEMON MONEY OCEAN PEACE PIZZA PLANT QUEEN SHINE STONE SUGAR TABLE TIGER WATER WORLD".split(" ");
+
+let kind = "four", mode = "cpu", room = null, state = null, local = null, typed = "", note = "";
+
+document.head.insertAdjacentHTML("beforeend", `<style>
+  #four{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:340px;margin:8px auto;padding:8px;border-radius:18px;background:#1d2b6b}
+  #four button{aspect-ratio:1;border-radius:50%;background:#0a0914;padding:0}
+  #four button.p0{background:#f43f5e}#four button.p1{background:#facc15}
+  #four button.hit{box-shadow:0 0 0 3px #fff inset}
+  .keys{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:380px;margin:8px auto}
+  .keys button{width:34px;height:40px;border-radius:9px;background:#2a2647;font-weight:bold}
+  .keys button.wide{width:72px;font-size:13px}
+  .keys button.g,.tile.g{background:#16a34a}.keys button.y,.tile.y{background:#ca8a04}.keys button.n,.tile.n{background:#3f3f46;opacity:.55}
+  .tiles{display:grid;grid-template-columns:repeat(5,46px);gap:5px;justify-content:center;margin:8px 0}
+  .tile{height:42px;display:grid;place-items:center;border-radius:8px;border:1px solid #ffffff30;font-size:21px;font-weight:bold}
+  .secret{font-size:28px;letter-spacing:6px;font-weight:bold;word-break:break-all;margin:10px 0}
+  #ludo{display:block;width:100%;max-width:min(420px,62vh);margin:6px auto;border-radius:10px}
+  #ludo .pulse{animation:pulse .8s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.25}}
+  .die{display:inline-flex;align-items:center;gap:10px;padding:4px 22px;border-radius:18px;border:3px solid;background:#1b1830}
+  .die span{font-size:52px;line-height:1.1}.die:disabled{opacity:.55}
+  #gchatList,#dqBox{text-align:left}#gchatList{height:90px;overflow-y:auto;margin:6px 0}
+  .answer{padding:12px;border-radius:14px;background:#1b1830;margin-bottom:8px;word-break:break-word}
+</style>`);
+
+q("ttt").insertAdjacentHTML("afterend", `<section class="screen center" id="party">
+  <button id="gback" style="display:block;color:#c084fc">← Games</button>
+  <h2 id="gtitle"></h2>
+  <div class="modes" id="gmodes">
+    <button data-m="cpu">Computer</button><button data-m="two">2 Player</button><button data-m="net">Online</button>
+  </div>
+  <div id="globby" class="line" style="flex-wrap:wrap;margin-top:10px">
+    <button class="main" id="gcreate">Room banao</button>
+    <input class="field" id="gcode" inputmode="numeric" maxlength="6" placeholder="Code">
+    <button class="main" id="gjoin">Join</button>
+    <div class="pick" data-kind="four"></div><div class="pick" data-kind="hang"></div><div class="pick" data-kind="word"></div><div class="pick" data-kind="ludo"></div>
+  </div>
+  <p id="gstatus"></p>
+  <div id="garea"></div>
+  <button class="main" id="gagain" style="margin-top:8px">Naya round 🔁</button>
+  <div class="chatbox" id="gchat">
+    <div id="gchatList"></div>
+    <form class="line" id="gchatForm" style="margin:0"><input class="field" id="gmsg" maxlength="200" placeholder="Message" autocomplete="off"><button class="main">Bhejo</button></form>
+  </div>
+</section>
+<section class="screen" id="daily">
+  <button id="qback" style="display:block;color:#c084fc">← Games</button>
+  <h2>❓ Roz ka Sawaal</h2>
+  <div id="dqBox"></div>
+</section>`);
+
+const say = text => q("gstatus").textContent = text;
+const pick = list => list[Math.floor(Math.random() * list.length)];
+
+/* ---------- Four in a Row (7 x 6) ---------- */
+// moves = column numbers ka string; khiladi = (number + starter) % 2
+function grid(moves, starter) {
+  const g = Array(42).fill(null);
+  [...moves].forEach((c, n) => {
+    for (let r = 5; r >= 0; r--) if (g[r * 7 + +c] === null) { g[r * 7 + +c] = (n + starter) % 2; break; }
+  });
+  return g;
+}
+function line(g) {
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) {
+    const p = g[r * 7 + c];
+    if (p === null) continue;
+    for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+      const cells = [0, 1, 2, 3].map(k => [r + dr * k, c + dc * k]);
+      if (cells.every(([y, x]) => y < 6 && x >= 0 && x < 7 && g[y * 7 + x] === p)) return { p, cells: cells.map(([y, x]) => y * 7 + x) };
+    }
+  }
+  return null;
+}
+const free = g => [0, 1, 2, 3, 4, 5, 6].filter(c => g[c] === null);
+function cpuColumn(moves, starter) {
+  const open = free(grid(moves, starter)), turn = (moves.length + starter) % 2;
+  const wins = (m, s) => !!line(grid(m, s));
+  const mine = open.find(c => wins(moves + c, starter));
+  if (mine !== undefined) return mine;
+  // saamne wale ki jeet roko
+  const block = open.find(c => grid(moves + c, starter).some((v, i) => v === turn && (() => {
+    const g = grid(moves + c, starter); g[i] = 1 - turn; return !!line(g);
+  })() && grid(moves, starter)[i] === null));
+  if (block !== undefined) return block;
+  const safe = open.filter(c => !free(grid(moves + c, starter)).some(d => wins(moves + c + d, starter)));
+  const list = safe.length ? safe : open;
+  return pick(list.flatMap(c => Array(4 - Math.abs(3 - c)).fill(c)));
+}
+
+/* ---------- Hangman aur Word Guess ---------- */
+const newSecret = () => pick(kind === "hang" ? HANG_WORDS : FIVE);
+const wrongLetters = d => [...d.guesses].filter(ch => !d.secret.includes(ch));
+const tries = d => (d.guesses.match(/.{5}/g) || []);
+function result(d) { // "win", "lose" ya null
+  if (!d.secret) return null;
+  if (kind === "hang") {
+    if ([...d.secret].every(ch => d.guesses.includes(ch))) return "win";
+    return wrongLetters(d).length >= 6 ? "lose" : null;
+  }
+  if (tries(d).includes(d.secret)) return "win";
+  return tries(d).length >= 6 ? "lose" : null;
+}
+function marks(word, secret) {
+  const out = Array(5).fill("n"), left = {};
+  [...secret].forEach((ch, i) => word[i] === ch ? out[i] = "g" : left[ch] = (left[ch] || 0) + 1);
+  [...word].forEach((ch, i) => { if (out[i] !== "g" && left[ch]) { out[i] = "y"; left[ch]--; } });
+  return out;
+}
+
+/* ---------- Ludo (2 khiladi: laal aur peela) ---------- */
+// pos: -1 ghar, 0-50 raasta, 51-55 apni gali, 56 pahunch gayi
+const TRACK = "1,6 2,6 3,6 4,6 5,6 6,5 6,4 6,3 6,2 6,1 6,0 7,0 8,0 8,1 8,2 8,3 8,4 8,5 9,6 10,6 11,6 12,6 13,6 14,6 14,7 14,8 13,8 12,8 11,8 10,8 9,8 8,9 8,10 8,11 8,12 8,13 8,14 7,14 6,14 6,13 6,12 6,11 6,10 6,9 5,8 4,8 3,8 2,8 1,8 0,8 0,7 0,6".split(" ").map(s => s.split(",").map(Number));
+const SAFE = [0, 8, 13, 21, 26, 34, 39, 47], START = [0, 26], RED = "#e11d48", YELLOW = "#eab308", COLORS = [RED, YELLOW];
+const square = (p, pos) => (START[p] + pos) % 52;
+const tokens = d => d.p.split(",").map(Number);
+const winner = d => [0, 1].find(p => tokens(d).slice(p * 4, p * 4 + 4).every(v => v === 56));
+const movable = (d, die) => [0, 1, 2, 3].map(i => d.turn * 4 + i)
+  .filter(i => { const v = tokens(d)[i]; return v < 0 ? die === 6 : v + die <= 56; });
+
+function moved(d, i, die) { // goti chalne ke baad kya hoga
+  const t = tokens(d), p = Math.floor(i / 4), to = t[i] < 0 ? 0 : t[i] + die;
+  t[i] = to;
+  let cut = 0;
+  if (to <= 50 && !SAFE.includes(square(p, to))) t.forEach((v, j) => {
+    if (Math.floor(j / 4) !== p && v >= 0 && v <= 50 && square(1 - p, v) === square(p, to)) { t[j] = -1; cut++; }
+  });
+  return { t, to, cut };
+}
+
+function rollDie() {
+  const d = data();
+  if (!d || d.die || winner(d) !== undefined) return;
+  if (mode === "net" && (!state.guest || d.turn !== seat())) return;
+  const die = 1 + Math.floor(Math.random() * 6), n = d.n;
+  change(x => {
+    if (x.n !== n || x.die) return;
+    x.n++; x.last = die; x.by = x.turn;
+    x.sixes = die === 6 ? x.sixes + 1 : 0;
+    if (x.sixes === 3 || !movable(x, die).length) { x.turn = 1 - x.turn; x.sixes = 0; }
+    else x.die = die;
+  });
+}
+
+function moveToken(i) {
+  const d = data();
+  if (!d || !d.die || !movable(d, d.die).includes(i)) return;
+  if (mode === "net" && d.turn !== seat()) return;
+  const n = d.n;
+  change(x => {
+    if (x.n !== n || !x.die) return;
+    const { t, to, cut } = moved(x, i, x.die);
+    x.n++; x.p = t.join(",");
+    if (!(x.die === 6 || cut || to === 56)) { x.turn = 1 - x.turn; x.sixes = 0; }
+    x.die = 0;
+  });
+}
+
+function cpuToken(d) {
+  const score = i => {
+    const from = tokens(d)[i], { t, to, cut } = moved(d, i, d.die);
+    const danger = v => v >= 0 && v <= 50 && !SAFE.includes(square(1, v)) && t.slice(0, 4).some(o => {
+      if (o < 0 || o > 50) return false;
+      const gap = (square(1, v) - square(0, o) + 52) % 52;
+      return gap >= 1 && gap <= 6 && o + gap <= 50;
+    });
+    return (to === 56 ? 100 : 0) + cut * 80 + (from < 0 ? 50 : 0) + (to > 50 && from <= 50 ? 30 : 0)
+      + (to <= 50 && SAFE.includes(square(1, to)) ? 20 : 0) - (danger(to) ? 35 : 0) + (danger(from) ? 25 : 0) + to / 10;
+  };
+  return movable(d, d.die).sort((a, b) => score(b) - score(a))[0];
+}
+
+function boardSvg(d, can) {
+  const rect = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#334155" stroke-width=".04"/>`;
+  let svg = rect(0, 0, 15, 15, "#f8fafc");
+  for (const [x, y, c] of [[0, 0, RED], [9, 0, "#16a34a"], [9, 9, YELLOW], [0, 9, "#2563eb"]])
+    svg += rect(x, y, 6, 6, c) + `<rect x="${x + 1}" y="${y + 1}" width="4" height="4" rx=".6" fill="#fff"/>`;
+  TRACK.forEach(([x, y], i) => {
+    svg += rect(x, y, 1, 1, i === 0 ? RED : i === 26 ? YELLOW : "#fff");
+    if (SAFE.includes(i)) svg += `<text x="${x + .5}" y="${y + .82}" font-size=".9" text-anchor="middle" fill="#475569">★</text>`;
+  });
+  for (let k = 1; k <= 5; k++) svg += rect(k, 7, 1, 1, RED) + rect(14 - k, 7, 1, 1, YELLOW) + rect(7, k, 1, 1, "#16a34a") + rect(7, 14 - k, 1, 1, "#2563eb");
+  svg += `<polygon points="6,6 7.5,7.5 6,9" fill="${RED}"/><polygon points="6,6 9,6 7.5,7.5" fill="#16a34a"/><polygon points="9,6 9,9 7.5,7.5" fill="${YELLOW}"/><polygon points="6,9 7.5,7.5 9,9" fill="#2563eb"/>`;
+
+  const spots = tokens(d).map((v, i) => {
+    const p = Math.floor(i / 4), k = i % 4;
+    if (v < 0) return [(p ? 11 : 2) + (k % 2) * 2, (p ? 11 : 2) + Math.floor(k / 2) * 2];
+    if (v === 56) return [(p ? 8.4 : 6.6), 6.9 + k * .4];
+    const [x, y] = v <= 50 ? TRACK[square(p, v)] : [p ? 14 - (v - 50) : v - 50, 7];
+    return [x + .5, y + .5];
+  });
+  const seen = {};
+  const order = spots.map((_, i) => i).sort((a, b) => can.includes(a) - can.includes(b));
+  for (const i of order) {
+    let [x, y] = spots[i];
+    const key = x + ":" + y, n = seen[key] = (seen[key] || 0) + 1;
+    x += (n - 1) * .18; y -= (n - 1) * .18;
+    svg += `<g data-t="${i}"><circle cx="${x}" cy="${y}" r=".65" fill="transparent"/><circle cx="${x}" cy="${y}" r=".38" fill="${COLORS[Math.floor(i / 4)]}" stroke="#111827" stroke-width=".1"/>`
+      + (can.includes(i) ? `<circle class="pulse" cx="${x}" cy="${y}" r=".53" fill="none" stroke="#7c3aed" stroke-width=".16"/>` : "") + `</g>`;
+  }
+  return `<svg id="ludo" viewBox="0 0 15 15">${svg}</svg>`;
+}
+
+function renderLudo(d) {
+  const win = winner(d), over = win !== undefined;
+  const mine = mode === "net" ? d.turn === seat() : mode === "two" || d.turn === 0;
+  const who = p => mode === "cpu" ? (p ? "Computer" : "Aap") : mode === "net" ? (p === seat() ? "Aap" : "Dost") : (p ? "Peela" : "Laal");
+  const dot = p => p ? "🟡" : "🔴";
+  const can = !over && d.die && mine ? movable(d, d.die) : [];
+  q("garea").innerHTML = boardSvg(d, can);
+  q("garea").querySelectorAll("[data-t]").forEach(g => g.onclick = () => moveToken(+g.dataset.t));
+  const die = el("button", "", "die");
+  die.append(el("span", d.last ? "⚀⚁⚂⚃⚄⚅"[d.last - 1] : "🎲"), el("small", d.last ? dot(d.by) + " " + d.last : ""));
+  die.disabled = over || !mine || !!d.die;
+  die.style.borderColor = COLORS[d.turn];
+  die.onclick = rollDie;
+  q("garea").append(die);
+  q("gagain").classList.toggle("hide", !over);
+  if (over) {
+    say(dot(win) + " " + who(win) + (who(win) === "Aap" ? " jeete! 🎉" : " jeeta! 🎉"));
+    if (mode === "net" && win === seat()) window.reportWin?.("ludo" + room.code + "-" + d.round);
+  } else say(dot(d.turn) + " " + who(d.turn) + " ki baari · " + (d.die ? "goti chuno" : "paasa dabao"));
+  clearTimeout(cpuTimer);
+  if (over) return;
+  const later = (fn, ms) => cpuTimer = setTimeout(() => { if (data() === d && kind === "ludo") fn(); }, ms);
+  const t = tokens(d);
+  if (mode === "cpu" && d.turn === 1) later(() => d.die ? moveToken(cpuToken(d)) : rollDie(), 700);
+  else if (can.length && new Set(can.map(i => t[i])).size === 1) later(() => moveToken(can[0]), 500); // ek hi chaal ho to apne aap
+}
+
+/* ---------- State ---------- */
+const fresh = (round = 0) => kind === "ludo" ? { p: Array(8).fill(-1).join(","), turn: round % 2, die: 0, last: 0, by: 0, sixes: 0, n: 0, round }
+  : kind === "four" ? { moves: "", round } : { secret: "", guesses: "", round };
+const data = () => mode === "net" ? state?.data : local;
+const seat = () => !state ? -1 : state.host === me?.uid ? 0 : state.guest === me?.uid ? 1 : -1;
+const setter = d => d.round % 2; // online me baari-baari word rakhna
+
+function change(fn) {
+  if (mode !== "net") { fn(local); return render(); }
+  runTransaction(at("rooms/" + room.code + "/data"), d => {
+    if (d === null) return d;
+    fn(d);
+    return d;
+  }).catch(e => say("Error: " + e.message));
+}
+
+function restart() {
+  typed = ""; note = "";
+  if (mode === "net") return change(d => Object.assign(d, fresh(d.round + 1)));
+  local = fresh((local?.round ?? -1) + 1);
+  if ((kind === "hang" || kind === "word") && mode === "cpu") local.secret = newSecret();
+  render();
+}
+
+function dropDisc(c) {
+  const d = data();
+  if (!d) return;
+  const starter = d.round % 2, g = grid(d.moves, starter), turn = (d.moves.length + starter) % 2;
+  if (line(g) || g[c] !== null) return;
+  if (mode === "net" && (!state.guest || turn !== seat())) return;
+  if (mode === "cpu" && turn !== 0) return;
+  change(x => { if (x.moves === d.moves) x.moves += c; });
+}
+
+let cpuTimer = null;
+function renderFour(d) {
+  const starter = d.round % 2, g = grid(d.moves, starter), won = line(g), turn = (d.moves.length + starter) % 2;
+  const box = el("div"); box.id = "four";
+  g.forEach((p, i) => {
+    const b = el("button", "", (p === null ? "" : "p" + p) + (won?.cells.includes(i) ? " hit" : ""));
+    b.setAttribute("aria-label", "column " + (i % 7 + 1));
+    b.onclick = () => dropDisc(i % 7);
+    box.append(b);
+  });
+  q("garea").replaceChildren(box);
+  const color = p => p ? "🟡" : "🔴";
+  const who = p => mode === "cpu" ? (p ? "Computer" : "Aap") : mode === "net" ? (p === seat() ? "Aap" : "Dost") : "Player " + (p + 1);
+  const over = won || !free(g).length;
+  if (won) say(color(won.p) + " " + who(won.p) + (who(won.p) === "Aap" ? " jeete! 🎉" : " jeeta! 🎉"));
+  else if (over) say("Barabar!");
+  else say(color(turn) + " " + who(turn) + " ki baari");
+  if (won && mode === "net" && won.p === seat()) window.reportWin?.("four" + room.code + "-" + d.round);
+  clearTimeout(cpuTimer);
+  if (!over && mode === "cpu" && turn === 1) cpuTimer = setTimeout(() => {
+    if (local !== d || mode !== "cpu" || kind !== "four") return;
+    d.moves += cpuColumn(d.moves, starter); render();
+  }, 500);
+  q("gagain").classList.toggle("hide", !over);
+}
+
+function press(key) {
+  const d = data();
+  if (!d || result(d)) return;
+  note = "";
+  const needSecret = !d.secret;
+  if (!needSecret && kind === "hang") return change(x => { if (!x.guesses.includes(key)) x.guesses += key; });
+  const max = kind === "hang" ? 12 : 5;
+  if (key === "⌫") typed = typed.slice(0, -1);
+  else if (key === "OK") {
+    const min = kind === "hang" ? 3 : 5;
+    if (typed.length < min) note = min + " letters chahiye";
+    else {
+      const word = typed; typed = "";
+      return change(x => { if (needSecret) x.secret = word; else x.guesses += word; });
+    }
+  } else if (typed.length < max) typed += key;
+  render();
+}
+
+function keyboard(colors, withEnter) {
+  const box = el("div", "", "keys");
+  const keys = [..."QWERTYUIOPASDFGHJKLZXCVBNM", ...(withEnter ? ["⌫", "OK"] : [])];
+  box.append(...keys.map(k => {
+    const b = el("button", k, (colors[k] || "") + (k === "OK" || k === "⌫" ? " wide" : ""));
+    b.onclick = () => press(k);
+    return b;
+  }));
+  return box;
+}
+
+function renderSecret(d) {
+  const area = q("garea");
+  area.replaceChildren();
+  const over = result(d);
+  q("gagain").classList.toggle("hide", !(over || (mode === "cpu" && d.secret)));
+  // kaun word rakhega aur kaun pehchanega
+  const iSet = mode === "net" && seat() === setter(d);
+  if (!d.secret) {
+    if (mode === "net" && !iSet) return say("Dost word soch raha hai...");
+    say(note || (mode === "two" ? "Player " + (setter(d) + 1) + ": chupke se word likho" : "Dost ke liye " + (kind === "hang" ? "word (3-12 letter)" : "5 letter ka word") + " likho"));
+    return area.append(el("div", "•".repeat(typed.length) || "_", "secret"), keyboard({}, true));
+  }
+  const colors = {};
+  if (kind === "hang") {
+    for (const ch of d.guesses) colors[ch] = d.secret.includes(ch) ? "g" : "n";
+    const wrong = wrongLetters(d).length;
+    area.append(el("div", "❤️".repeat(Math.max(0, 6 - wrong)) + "🖤".repeat(Math.min(6, wrong))),
+      el("div", [...d.secret].map(ch => over || d.guesses.includes(ch) ? ch : "_").join(" "), "secret"));
+  } else {
+    const done = tries(d), tiles = el("div", "", "tiles");
+    for (let row = 0; row < 6; row++) {
+      const word = done[row] || (row === done.length && !over && !iSet ? typed : "");
+      const mark = done[row] ? marks(done[row], d.secret) : [];
+      for (let i = 0; i < 5; i++) {
+        tiles.append(el("div", word[i] || "", "tile " + (mark[i] || "")));
+        if (mark[i] && colors[word[i]] !== "g") colors[word[i]] = mark[i] === "g" || colors[word[i]] !== "y" ? mark[i] : "y";
+      }
+    }
+    area.append(tiles);
+  }
+  if (over) {
+    const mine = mode === "net" ? (over === "win") !== iSet : over === "win";
+    say(mode === "net" ? (mine ? "Aap jeete! 🎉" : "Dost jeeta!") + " Word: " + d.secret
+      : (over === "win" ? "Pehchan liya! 🎉" : "Nahi pehchana.") + " Word: " + d.secret);
+    if (mode === "net" && mine) window.reportWin?.(kind + room.code + "-" + d.round);
+    return;
+  }
+  if (iSet) return say("Aapka word: " + d.secret + " · dost pehchan raha hai");
+  say(note || (kind === "hang" ? "Ek letter chuno" : "Word likho aur OK dabao · 🟩 sahi jagah, 🟨 galat jagah"));
+  area.append(keyboard(colors, kind === "word"));
+}
+
+/* ---------- Screen ---------- */
+function render() {
+  q("gtitle").textContent = TITLES[kind];
+  document.querySelectorAll("#gmodes button").forEach(b => {
+    b.classList.toggle("on", b.dataset.m === mode);
+  });
+  document.querySelectorAll("#globby .pick").forEach(p => p.classList.toggle("hide", p.dataset.kind !== kind));
+  q("globby").classList.toggle("hide", mode !== "net" || !!room);
+  q("gchat").classList.toggle("hide", !room);
+  const d = data();
+  if (!d) {
+    q("garea").replaceChildren();
+    q("gagain").classList.add("hide");
+    return say(room ? "Room judh raha hai..." : "Dost ko bulao, ya code se join karo");
+  }
+  kind === "four" ? renderFour(d) : kind === "ludo" ? renderLudo(d) : renderSecret(d);
+  if (room && !state.guest) say("Code " + room.code + " · dost ka wait...");
+}
+
+function leave() {
+  room?.stops.forEach(stop => stop());
+  room = null; state = null; typed = ""; note = "";
+  clearTimeout(cpuTimer);
+  q("gchatList").replaceChildren();
+}
+
+function setMode(m) {
+  leave();
+  mode = m; local = null;
+  if (m === "net") return render();
+  restart();
+}
+
+function open(type) {
+  leave();
+  kind = type;
+  go("party");
+  document.body.classList.add("playing");
+  setMode("cpu");
+}
+
+function enter(code) {
+  leave();
+  mode = "net";
+  room = { code, stops: [] };
+  room.stops.push(onValue(at("rooms/" + code), s => {
+    if (!room || !s.val()) return;
+    const v = s.val();
+    state = { host: v.host, guest: v.guest, data: { secret: "", guesses: "", moves: "", round: 0, ...v.data } };
+    render();
+  }, e => say("Error: " + e.message)));
+  room.stops.push(onValue(at("rooms/" + code + "/chat"), s => {
+    const list = q("gchatList");
+    list.replaceChildren(...Object.values(s.val() || {}).map(m => el("p", (m.from === me.uid ? "Aap: " : "Dost: ") + m.text)));
+    list.scrollTop = list.scrollHeight;
+  }));
+  render();
+}
+
+async function create(type) {
+  if (!me) return say("Pehle Chat tab me login karo");
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  kind = type;
+  try {
+    await set(at("rooms/" + code), { party: type, host: me.uid, data: fresh() });
+    enter(code);
+    return code;
+  } catch (e) { say("Error: " + e.message); }
+}
+
+async function join(code) {
+  if (!me) return say("Pehle Chat tab me login karo");
+  if (!/^\d{6}$/.test(code)) return say("6 number ka code dalo");
+  try {
+    const v = (await get(at("rooms/" + code))).val();
+    if (!v?.party) return say("Ye room nahi mila");
+    if (v.host !== me.uid) {
+      const res = await runTransaction(at("rooms/" + code + "/guest"), g => g === null || g === me.uid ? me.uid : undefined);
+      if (!res.committed) return say("Room bhar gaya hai");
+    }
+    kind = v.party;
+    enter(code);
+  } catch (e) { say("Error: " + e.message); }
+}
+
+document.querySelectorAll("#gmodes button").forEach(b => b.onclick = () => setMode(b.dataset.m));
+q("gcreate").onclick = () => create(kind);
+q("gjoin").onclick = () => join(q("gcode").value.trim());
+q("gagain").onclick = restart;
+q("gback").onclick = () => { leave(); mode = "cpu"; go("games"); };
+q("gchatForm").onsubmit = e => {
+  e.preventDefault();
+  const text = q("gmsg").value.trim();
+  if (!text || !room) return;
+  q("gmsg").value = "";
+  push(at("rooms/" + room.code + "/chat"), { from: me.uid, text }).catch(err => say("Error: " + err.message));
+};
+
+window.openParty = type => { open(type); setMode("net"); };
+window.createParty = create;
+window.joinParty = join;
+
+/* ---------- Roz ka Sawaal ---------- */
+const DAILY = [
+  "Hamari pehli mulakaat me tumhe sabse achha kya laga?", "Meri kaunsi aadat tumhe sabse pyari lagti hai?",
+  "Aaj kis baat par tum muskuraye?", "Agar kal ghoomne ja sakein to kahan chaloge?", "Mere saath sabse yaadgaar din kaunsa tha?",
+  "Meri banayi ya di hui kaunsi cheez tumhe sabse pasand hai?", "Agle saal hum dono kya zaroor karein?",
+  "Kaunsa gaana sunkar meri yaad aati hai?", "Tumhara perfect Sunday kaisa hoga?", "Mujhme kya badla hai jo tumhe achha laga?",
+  "Bachpan ki sabse mazedaar yaad kaunsi hai?", "Aaj khane me kya milta to din ban jata?", "Mujhe ek cheez ke liye thank you bolo",
+  "Kaunsi baat tum mujhse kehna chahte the par kahi nahi?", "Hamare ghar me ek cheez zaroor kya honi chahiye?",
+  "Tumhe kab sabse zyada pyaar mehsoos hota hai?", "Agar ek superpower mile to kya loge?", "Meri kaunsi photo tumhe sabse achhi lagti hai?",
+  "Hum dono ki jodi ko teen shabdon me batao", "Is hafte mujhse kya chahiye?", "Pehli baar mere baare me kya socha tha?",
+  "Kaunsa sapna hai jo saath me poora karna hai?", "Gussa ho to tumhe kaise manaun?", "Meri kaunsi baat par hansi aati hai?",
+  "Koi nayi cheez jo saath me seekhni hai?", "Aaj ka din 10 me se kitna, aur kyun?", "Hamari movie bane to uska naam kya ho?",
+  "Sabse achha tohfa jo tumhe mila?", "Raat ko aakhri khayal kya aata hai?", "Mere liye ek chhoti si tareef likho"
+];
+let dayStop = null;
+const today = () => new Date().toLocaleDateString("en-CA");
+const dayNumber = () => Math.round(Date.parse(today()) / 864e5);
+
+function drawDaily(answers) {
+  const box = q("dqBox");
+  box.replaceChildren(el("div", DAILY[dayNumber() % DAILY.length], "hero"));
+  if (!me) return box.append(el("p", "Pehle Chat tab me login karo"));
+  if (!partner) return box.append(el("p", "Home par apna partner chuno, tab dono jawab de sakoge"));
+  const mine = answers[me.uid], theirs = answers[partner];
+  if (mine) {
+    box.append(el("div", "Aap: " + mine, "answer"),
+      el("div", theirs ? "Partner: " + theirs : "Partner ne abhi jawab nahi diya ⏳", "answer"));
+    return;
+  }
+  if (theirs) box.append(el("p", "Partner ne jawab de diya hai 🔒 Apna likho tab dikhega"));
+  const input = el("input", "", "field");
+  Object.assign(input, { maxLength: 300, placeholder: "Apna jawab" });
+  const send = el("button", "Jawab do", "main");
+  const path = "couple/" + [me.uid, partner].sort().join("/") + "/daily/" + today() + "/" + me.uid;
+  send.onclick = () => input.value.trim() && set(at(path), input.value.trim()).catch(e => box.append(el("p", "Error: " + e.message)));
+  box.append(input, send);
+}
+
+function openDaily() {
+  go("daily");
+  document.body.classList.add("playing");
+  dayStop?.();
+  dayStop = null;
+  drawDaily({});
+  if (me && partner) dayStop = onValue(at("couple/" + [me.uid, partner].sort().join("/") + "/daily/" + today()),
+    s => drawDaily(s.val() || {}), e => q("dqBox").append(el("p", "Error: " + e.message)));
+}
+q("qback").onclick = () => { dayStop?.(); dayStop = null; go("games"); };
+
+for (const [title, sub, run] of [
+  [TITLES.ludo, "Computer, 2 player ya online", () => open("ludo")],
+  [TITLES.four, "Computer, 2 player ya online", () => open("four")],
+  [TITLES.hang, "Word pehchano", () => open("hang")],
+  [TITLES.word, "6 mauke, 5 letter", () => open("word")],
+  ["❓ Roz ka Sawaal", "Dono jawab do, phir dekho", openDaily]
+]) {
+  const card = el("button", "", "card row");
+  card.append(el("b", title), el("small", sub));
+  card.onclick = run;
+  q("games").appendChild(card);
+}
+
+onAuthStateChanged(auth, user => {
+  partnerStop?.(); partnerStop = null; dayStop?.(); dayStop = null;
+  me = user; partner = null;
+  if (user) partnerStop = onValue(at("partner/" + user.uid), s => { partner = s.val(); });
+});
+</script>
+<script type="module">
+/* ---------- Block, dost hatao, account delete, back button ---------- */
+import { getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, deleteUser }
+  from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getDatabase, ref, get, update, remove, onValue, onDisconnect }
+  from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+const q = id => document.getElementById(id);
+const auth = getAuth(getApp()), db = getDatabase(getApp());
+const at = path => ref(db, path);
+const el = (tag, text = "", cls = "") => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+const uid = () => auth.currentUser.uid;
+const pair = other => [uid(), other].sort().join("/");
+const read = async path => (await get(at(path))).val();
+const failed = e => alert("Nahi ho paya: " + e.message);
+
+document.head.insertAdjacentHTML("beforeend", `<style>
+  body{-webkit-user-select:none;user-select:none;overscroll-behavior-y:contain}
+  input,textarea,#dmList,#myInfo{-webkit-user-select:text;user-select:text}
+  .danger{background:#be123c!important;box-shadow:none!important}
+  #friendMenu button{padding:8px 14px;border-radius:12px;border:1px solid #f43f5e;font-size:13px}
+</style>`);
+
+/* chat ke upar ⋮ menu */
+q("dmName").parentNode.insertAdjacentHTML("afterend", `<button id="friendMore" aria-label="More" style="font-size:22px;padding:0 6px">⋮</button>`);
+q("dmList").insertAdjacentHTML("beforebegin", `<div id="friendMenu" class="line hide" style="justify-content:center">
+  <button id="blockFriend">🚫 Block</button><button id="removeFriend">🗑️ Dost hatao</button>
+</div>`);
+q("friendMore").onclick = () => q("friendMenu").classList.toggle("hide");
+q("dmBack").addEventListener("click", () => q("friendMenu").classList.add("hide"));
+
+// dosti, chat aur couple data ek saath hatane ke raaste
+async function unfriendPaths(other) {
+  const paths = {
+    ["friends/" + uid() + "/" + other]: null, ["friends/" + other + "/" + uid()]: null,
+    ["dms/" + pair(other)]: null, ["couple/" + pair(other)]: null
+  };
+  if (await read("partner/" + uid()) === other) paths["partner/" + uid()] = null;
+  return paths;
+}
+
+async function cut(block) {
+  const path = window.dmPath?.();
+  if (!path) return;
+  const other = path.split("/").slice(1).find(x => x !== uid());
+  const name = (await read("friends/" + uid() + "/" + other))?.name || "Dost";
+  if (!confirm(name + (block ? " ko block karein?" : " ko friend list se hatayein?") + " Aap dono ki chat delete ho jayegi.")) return;
+  const paths = await unfriendPaths(other);
+  if (block) paths["blocked/" + uid() + "/" + other] = { name };
+  await update(at("/"), paths);
+  q("dmBack").click();
+}
+q("blockFriend").onclick = () => cut(true).catch(failed);
+q("removeFriend").onclick = () => cut(false).catch(failed);
+
+/* profile: blocked list aur account delete */
+q("profile").insertAdjacentHTML("beforeend", `<div id="safety" class="hide" style="margin-top:22px">
+  <h3>🚫 Blocked</h3><div id="blockedList"></div>
+  <button class="main danger" id="askDelete">🗑️ Account delete karo</button>
+  <div id="deleteBox" class="hide" style="margin-top:10px">
+    <p>Aapka account, chat, friends aur couple data hamesha ke liye hat jayega. Wapas nahi aayega.</p>
+    <input class="field" id="deletePass" type="password" placeholder="Apna password dalo">
+    <button class="main danger" id="doDelete">Haan, delete karo</button>
+    <p id="deleteMsg"></p>
+  </div>
+</div>`);
+q("askDelete").onclick = () => q("deleteBox").classList.toggle("hide");
+
+async function deleteAccount() {
+  const note = q("deleteMsg"), user = auth.currentUser, me = uid(), password = q("deletePass").value;
+  if (!password) return note.textContent = "Password dalo";
+  q("doDelete").disabled = true;
+  note.textContent = "Delete ho raha hai...";
+  try {
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+    const paths = {};
+    for (const other in await read("friends/" + me) || {}) Object.assign(paths, await unfriendPaths(other));
+    for (const box of ["requests", "invites"])
+      for (const from in await read(box + "/" + me) || {}) paths[box + "/" + me + "/" + from] = null;
+    for (const other in await read("blocked/" + me) || {}) paths["blocked/" + me + "/" + other] = null;
+    const id = (await read("users/" + me))?.id;
+    if (id) paths["ids/" + id] = null;
+    for (const key of ["users", "partner", "status", "lastSeen"]) paths[key + "/" + me] = null;
+    await onDisconnect(at("lastSeen/" + me)).cancel();
+    await update(at("/"), paths); // sab ek saath: fail hua to kuch nahi hatega
+    await deleteUser(user);
+    try { localStorage.removeItem("rynoxPin"); } catch {}
+    q("deletePass").value = "";
+    q("deleteBox").classList.add("hide");
+    note.textContent = "";
+    alert("Account delete ho gaya");
+  } catch (e) {
+    note.textContent = /password|credential/.test(e.code || "") ? "Password galat hai" : "Nahi ho paya: " + e.message;
+  }
+  q("doDelete").disabled = false;
+}
+q("doDelete").onclick = deleteAccount;
+
+let stop = null;
+onAuthStateChanged(auth, user => {
+  stop?.(); stop = null;
+  q("safety").classList.toggle("hide", !user);
+  q("friendMenu").classList.add("hide");
+  if (!user) return;
+  stop = onValue(at("blocked/" + user.uid), s => {
+    const rows = Object.entries(s.val() || {}).map(([other, b]) => {
+      const row = el("div", "", "item"), button = el("button", "Unblock", "main");
+      button.onclick = () => remove(at("blocked/" + user.uid + "/" + other)).catch(failed);
+      row.append(el("b", b.name), button);
+      return row;
+    });
+    q("blockedList").replaceChildren(...(rows.length ? rows : [el("p", "Kisi ko block nahi kiya")]));
+  }, () => q("blockedList").replaceChildren(el("p", "Firebase rules update karo")));
+});
+
+/* phone ka back button: app ke andar peeche jao */
+const arm = () => { if (!history.state?.rynox) history.pushState({ rynox: 1 }, ""); };
+document.addEventListener("click", arm, true);
+window.addEventListener("popstate", () => {
+  if (q("lock")) return history.back();
+  const screen = document.querySelector(".screen.on");
+  if (screen.id === "chat" && !q("dmBox").classList.contains("hide")) q("dmBack").click();
+  else if (screen.id === "home") return history.back();
+  else {
+    const back = screen.querySelector('[id$="back"]');
+    back ? back.click() : go("home");
+  }
+  arm();
+});
+</script>
+</body>
+</html>
